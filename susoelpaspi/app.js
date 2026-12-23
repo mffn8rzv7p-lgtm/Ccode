@@ -89,7 +89,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.cont
 const seccion = new IntersectionObserver(es => es.forEach(e => {
   menu.querySelector(`[href="#${e.target.id}"]`).classList.toggle('aqui', e.isIntersecting);
 }), { rootMargin: '-45% 0px -50%' });
-['funciones', 'quien', 'obras', 'verbena', 'pide', 'cotiza'].forEach(id => seccion.observe($(id)));
+['funciones', 'quien', 'obras', 'juegos', 'pide', 'cotiza'].forEach(id => seccion.observe($(id)));
 
 /* ---------- Cartel: profundidad con el puntero ---------- */
 const cartel = $('cartel');
@@ -162,6 +162,19 @@ if (!calma && matchMedia('(hover:hover)').matches) cartel.addEventListener('poin
   $('boleteria').addEventListener('click', e => { const b = e.target.closest('button'); if (b) elegir(b.dataset.obra); });
   document.querySelectorAll('[data-ver]').forEach(a => a.addEventListener('click', () => elegir(a.dataset.ver, true)));
   if (gratis.length) elegir(gratis[0].id); else $('cine').hidden = true;
+}
+
+/* ---------- Juegos: uno a la vez ---------- */
+{
+  const tabs = [...document.querySelectorAll('.cuales [role=tab]')], panel = t => $(t.getAttribute('aria-controls'));
+  const abre = t => tabs.forEach(x => { const si = x === t; x.setAttribute('aria-selected', si); x.tabIndex = si ? 0 : -1; panel(x).hidden = !si; });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => abre(t));
+    t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const o = tabs[(i + d + tabs.length) % tabs.length]; abre(o); o.focus(); } });
+  });
+  // Los retos de WhatsApp traen el juego en el enlace: #llegar, #noterias o #verbena
+  const enlace = () => { const t = tabs.find(x => '#' + x.getAttribute('aria-controls') === location.hash); if (t) { abre(t); requestAnimationFrame(() => panel(t).scrollIntoView({ behavior: 'instant' })); } };
+  addEventListener('hashchange', enlace); addEventListener('load', enlace); enlace();
 }
 
 /* ---------- Pide a Suso ---------- */

@@ -148,6 +148,7 @@ figcaption h3{font-size:clamp(56px,6vw,104px);line-height:.85;color:var(--rojo)}
 /* la verbena */
 .verbena{background:#14264a;color:var(--blanco);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px clamp(28px,4vw,64px);align-items:center;padding:clamp(56px,7vw,112px) var(--m)}
 .verbTxt{display:grid;gap:18px}
+.verbTxt h3{font-size:clamp(38px,4.6vw,76px);line-height:1}
 .verbTxt p{font-size:clamp(1.15rem,1.05rem + .5vw,1.45rem);line-height:1.4}
 .verbTxt .teclas{font-size:1.0625rem;color:var(--ama)}
 .juego{--s:0;--b:0;container-type:inline-size;position:relative;height:clamp(560px,82svh,760px);overflow:hidden;background:linear-gradient(#1b3a72,#4a5aa0 34%,#c9673f 47%);user-select:none;-webkit-user-select:none;isolation:isolate}
@@ -160,7 +161,7 @@ figcaption h3{font-size:clamp(56px,6vw,104px);line-height:.85;color:var(--rojo)}
 .cuenta{display:flex;align-items:center;gap:7px}
 #pisotones{display:flex;gap:5px;margin-left:auto}
 #pisotones svg{height:28px;width:17px;fill:var(--ama)}#pisotones .gastada{fill:#d3141c;opacity:.55}
-#sonido{background:none;border:0;min-height:44px;padding:0 0 0 6px;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.sonido{background:none;border:0;min-height:44px;padding:0 0 0 6px;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 /* la pista: baldosas en perspectiva; las huellas vienen hacia quien juega */
 .piso{position:absolute;left:0;right:0;top:46%;bottom:0;perspective:520px;perspective-origin:50% 0;overflow:hidden;background:#5a2018}
 .tabla{position:absolute;left:50%;top:-34%;bottom:88px;width:min(74%,430px);transform:translateX(-50%) rotateX(38deg);transform-origin:50% 100%;background:conic-gradient(#8f3527 25%,#a94431 0 50%,#8f3527 0 75%,#a94431 0) 50% 0/50% 25%;box-shadow:0 0 0 100vmax #5a2018}
@@ -194,7 +195,7 @@ figcaption h3{font-size:clamp(56px,6vw,104px);line-height:.85;color:var(--rojo)}
 .pisa svg{height:56px;width:33px;fill:currentColor}
 .pisa.ya{background:var(--rojo);color:var(--blanco)}
 .tarjeta{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,460px);background:var(--rojo);padding:22px 24px;display:grid;gap:12px;justify-items:start}
-.tarjeta h3{font-size:clamp(38px,8cqw,56px);line-height:1}
+.tarjeta h4{font-size:clamp(38px,8cqw,56px);line-height:1}
 
 /* pide */
 .pide{background:var(--rojo);color:var(--blanco);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px 56px;align-items:end}
@@ -278,4 +279,50 @@ footer ul a:hover{color:var(--ama)}
 .juego,.pisa{-webkit-tap-highlight-color:transparent}
 header nav a{white-space:nowrap}
 @media (min-width:901px) and (max-width:1180px){header nav{gap:14px}header nav a{font-size:1rem}}
-@media (max-width:360px){.marcador{gap:6px 8px;padding:0 10px}.marcador span,#sonido{white-space:nowrap;font-size:.875rem}.pisa{font-size:22px;gap:10px}.marcador .cuenta{font-size:0}#pisotones svg{height:24px;width:14px}}
+@media (max-width:360px){.marcador{gap:6px 8px;padding:0 10px}.marcador span,.sonido{white-space:nowrap;font-size:.875rem}.pisa{font-size:22px;gap:10px}.marcador .cuenta{font-size:0}#pisotones svg{height:24px;width:14px}}
+
+/* los juegos */
+.juegos{background:var(--tinta);color:var(--blanco);padding-top:clamp(56px,7vw,112px)}
+.juegos>h2{padding-inline:var(--m)}
+.cuales{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(28px,3vw,48px)}
+.cuales button{border:0;background:#2a2422;color:var(--blanco);min-height:76px;padding:12px;font:800 clamp(21px,2.4vw,38px)/1 var(--disp);text-transform:uppercase;text-wrap:balance}
+.cuales button+button{border-left:4px solid var(--tinta)}
+.cuales button:hover{background:#443b38}
+#tab-llegar[aria-selected=true]{background:var(--ama);color:var(--tinta)}
+#tab-noterias[aria-selected=true]{background:var(--papel);color:var(--tinta)}
+#tab-verbena[aria-selected=true]{background:#14264a}
+.verbena{scroll-margin-top:72px}
+.llegar{background:var(--ama);color:var(--tinta)}.noterias{background:var(--papel);color:var(--tinta)}
+.llegar .teclas,.noterias .teclas{color:inherit}
+.juego h4{font-family:var(--disp);font-weight:900;text-transform:uppercase;margin:0}
+.juego{color:var(--blanco)}.tarjeta .btn.blanco{--b:var(--blanco)}
+#fLienzo{position:absolute;left:0;top:52px;width:100%;height:calc(100% - 140px);display:block}
+#fJuego .sonido{margin-left:auto}
+.marcador .afan b{color:#ff5a55}
+#fReloj{min-width:2.1em}
+#fMenos{position:absolute;left:112px;top:46px;opacity:0;font:900 30px/1 var(--disp);color:#ff5a55;-webkit-text-stroke:5px #0b1630;paint-order:stroke fill}
+.avance{position:absolute;left:0;right:0;bottom:-6px;height:6px;background:#0b1630}.avance i{display:block;height:100%;background:var(--ama);transform-origin:0 0}
+.grito{position:absolute;z-index:3;left:50%;top:92px;transform:translate(-50%,0);opacity:0;font:900 clamp(38px,8cqw,58px)/1 var(--disp);text-transform:uppercase;white-space:nowrap;color:var(--blanco);-webkit-text-stroke:8px #0b1630;paint-order:stroke fill;pointer-events:none}
+.pisa b{font:700 1.25em/1 var(--texto)}
+#fJuego .pisa:first-child:not(.ya){background:var(--azul);color:var(--blanco)}
+.risa2{background:#0b1630;user-select:auto}
+#rRondas{display:flex;gap:8px}#rRondas i{width:22px;height:22px;background:#ffffff40}#rRondas .ya{background:var(--ama)}#rRondas .va{background:none;box-shadow:inset 0 0 0 4px var(--ama)}
+#rDice{margin-left:auto;font:800 26px/1 var(--disp);text-transform:uppercase;color:var(--ama)}
+.rVideo{position:absolute;top:64px;bottom:12px;left:12px;aspect-ratio:9/16;max-width:62%;background:#141010}
+.rVideo:empty{overflow:hidden;background:var(--rojo)}.rVideo:empty::before{content:"JAJA JAJA JAJA JAJA JAJA JAJA JAJA JAJA JAJA";display:block;font:900 min(17cqh,34cqw)/.86 var(--disp);color:var(--ama);text-align:center;overflow-wrap:anywhere}
+.rVideo>*{width:100%;height:100%;border:0;display:block}
+.vigila{position:absolute;top:64px;bottom:12px;right:12px;left:calc(24px + min(62%,(100cqh - 76px)*9/16));display:flex;flex-direction:column;gap:12px}
+.risa2{container-type:size}
+.espejo{position:relative;flex:1;min-height:0;background:#17264a;display:none}
+.concamara .espejo{display:block}
+.espejo video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.nivel{position:absolute;right:0;top:0;bottom:0;width:26px;background:#0b1630cc}.nivel i{position:absolute;inset:0;background:var(--ama);transform:scaleY(0);transform-origin:50% 100%}.nivel.casi i{background:var(--rojo)}
+.vigila .btn{margin-top:auto;width:100%}
+.vigila .btn:disabled{visibility:hidden}
+@media(max-width:700px){
+ .cuales button{min-height:68px;padding:8px 6px}.cuales button+button{border-left-width:2px}
+ .risa2{height:calc(100svh - 72px);max-height:820px}
+ .rVideo{left:0;right:0;margin:auto;top:52px;bottom:auto;height:calc(100% - 52px - 132px);max-width:100%}
+ .vigila{left:12px;right:12px;top:auto;bottom:10px;height:112px;flex-direction:row;align-items:stretch}
+ .espejo{flex:0 0 112px}.vigila .btn{margin:0;flex:1;height:100%;min-height:0}.nivel{width:18px}
+}

@@ -120,7 +120,7 @@ $('pareja').innerHTML = `<svg viewBox="0 0 420 350" role="img" aria-label="Suso 
   for (let x = 12; x < 790; x += 32) s += `<path fill="${C[x / 32 % 4 | 0]}" d="M${x} ${y(x, 6, 32)}L${x + 24} ${y(x + 24, 6, 32)}L${x + 12} ${y(x + 12, 6, 32) + 34}z"/>`;
   $('banderines').innerHTML = s;
 }
-document.querySelectorAll('.pisa').forEach((b, i) => b.insertAdjacentHTML('afterbegin', huella(i)));
+document.querySelectorAll('#juego .pisa').forEach((b, i) => b.insertAdjacentHTML('afterbegin', huella(i)));
 
 /* ---------- El juego ---------- */
 const juego = $('juego'), tabla = $('tabla'), linea = $('linea'), aviso = $('gritos');
@@ -175,7 +175,7 @@ function pisoton(h) {
   if (fallas >= PISOTONES) termina(false);
 }
 function pisa(pie) {
-  const b = document.querySelectorAll('.pisa')[pie];
+  const b = document.querySelectorAll('#juego .pisa')[pie];
   b.classList.add('ya'); setTimeout(() => b.classList.remove('ya'), 110);
   if (estado !== 'bailando') return;
   const c = pie ? 'alzaD' : 'alzaI'; juego.classList.remove('alzaD', 'alzaI'); void juego.offsetWidth; juego.classList.add(c);
@@ -255,7 +255,7 @@ juego.addEventListener('pointerdown', e => {
   if (estado !== 'bailando' || e.target.closest('#sonido')) return;
   e.preventDefault(); const r = juego.getBoundingClientRect(); pisa(e.clientX - r.left > r.width / 2 ? 1 : 0);
 });
-document.querySelectorAll('.pisa').forEach((b, i) => b.addEventListener('click', e => { if (!e.detail) pisa(i); })); // teclado y lectores
+document.querySelectorAll('#juego .pisa').forEach((b, i) => b.addEventListener('click', e => { if (!e.detail) pisa(i); })); // teclado y lectores
 addEventListener('keydown', e => {
   if (estado !== 'bailando') return;
   const pie = { ArrowLeft: 0, a: 0, f: 0, ArrowRight: 1, d: 1, j: 1 }[e.key.length > 1 ? e.key : e.key.toLowerCase()];
