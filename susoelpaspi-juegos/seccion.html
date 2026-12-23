@@ -1,0 +1,86 @@
+<!-- Menú: <a href="#juegos">Juegos</a> (después de Obras)
+     Va antes de <section class="pide banda">. Scripts al final, después de app.js:
+<script src="chistes.js"></script>
+<script src="verbena.js"></script>
+<script src="llegar.js"></script>
+<script src="noterias.js"></script>
+-->
+  <section class="juegos" id="juegos" aria-labelledby="juegosT">
+    <h2 id="juegosT">Juega con Suso</h2>
+    <div class="cuales" role="tablist" aria-labelledby="juegosT">
+      <button type="button" role="tab" id="tab-llegar" aria-controls="llegar" aria-selected="true">Llegar a la función</button>
+      <button type="button" role="tab" id="tab-noterias" aria-controls="noterias" aria-selected="false" tabindex="-1">No te rías</button>
+      <button type="button" role="tab" id="tab-verbena" aria-controls="verbena" aria-selected="false" tabindex="-1">La verbena</button>
+    </div>
+
+  <div class="verbena llegar" id="llegar" role="tabpanel" aria-labelledby="tab-llegar">
+    <div class="verbTxt">
+      <h3>Suso va tarde para el teatro</h3>
+      <p>Llévalo por Medellín hasta el Pablo Tobón antes de que suba el telón.</p>
+      <p>Salta los huecos, el carrito de aguacates y a la suegra. Bárrete por debajo de la ropa colgada. Cada golpe cuesta 4 segundos.</p>
+      <p class="teclas">En computador usa las flechas ↑ y ↓. En celular, toca los botones.</p>
+    </div>
+    <div class="juego" id="fJuego">
+      <div class="marcador"><span class="cuenta">Telón <b id="fReloj">0:59</b></span><span id="fMenos" aria-hidden="true"></span><span class="cuenta">Boletas <b id="fBoletas">0</b></span><button class="sonido" id="fSonido" type="button">Quitar sonido</button><span class="avance" aria-hidden="true"><i id="fAvance"></i></span></div>
+      <canvas id="fLienzo" role="img" aria-label="Suso corriendo por las calles de Medellín"></canvas>
+      <div class="grito" id="fGrito" aria-hidden="true"></div>
+      <div class="pies"><button class="pisa" type="button"><b aria-hidden="true">↓</b><span>Barrerse</span></button><button class="pisa" type="button"><b aria-hidden="true">↑</b><span>Saltar</span></button></div>
+      <div class="tarjeta" id="fTarjeta" role="status">
+        <h4 id="fTitulo">Ya casi empieza</h4>
+        <p id="fTexto">El telón sube en un minuto y Suso apenas va saliendo.</p>
+        <button class="btn" id="fJugar" type="button">Salir corriendo</button>
+        <a class="btn blanco" id="fComprar" data-comprar href="#funciones" hidden>Comprar boletas</a>
+        <a class="enlace" id="fRetar" href="https://wa.me/" hidden>Retar a alguien por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="verbena noterias" id="noterias" role="tabpanel" aria-labelledby="tab-noterias" hidden>
+    <div class="verbTxt">
+      <h3>Cinco clips de Suso y ni una sonrisa</h3>
+      <p>La cámara te vigila la cara. Si te ríes, pierdes.</p>
+      <p>¿No quieres prenderla? Dale el celular a un amigo para que haga de juez.</p>
+      <p class="teclas">Tu cara se analiza en tu propio celular o computador. No se graba ni se envía a ninguna parte. La primera vez descarga unos 7 MB.</p>
+    </div>
+    <div class="juego risa2" id="rJuego">
+      <div class="marcador"><span id="rRondas" role="img"></span><span id="rDice" role="status"></span></div>
+      <div class="rVideo" id="rVideo"></div>
+      <div class="vigila">
+        <div class="espejo"><video id="rCamara" muted playsinline aria-label="Tu cámara"></video><span class="nivel" aria-hidden="true"><i id="rNivel"></i></span></div>
+        <button class="btn" id="rRio" type="button" disabled>Se rió</button>
+      </div>
+      <div class="tarjeta" id="rTarjeta">
+        <h4 id="rTitulo">¿Muy serio?</h4>
+        <p id="rTexto">Sube el volumen y quítate esa sonrisa.</p>
+        <button class="btn" id="rCon" type="button">Jugar con cámara</button>
+        <button class="btn blanco" id="rSin" type="button">Jugar con juez</button>
+        <a class="enlace" id="rRetar" href="https://wa.me/" hidden>Retar a alguien por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="verbena" id="verbena" role="tabpanel" aria-labelledby="tab-verbena" hidden>
+    <div class="verbTxt">
+      <h3>Saca a bailar en la verbena</h3>
+      <p>Suso ya consiguió pareja. Marca el paso cuando la huella llegue a la línea: pie izquierdo o pie derecho.</p>
+      <p>Son cuatro temas, cada uno más rápido. A los tres pisotones te dejan solo en la pista.</p>
+      <p class="teclas">En computador usa las flechas ← y →. En celular, toca los pies.</p>
+    </div>
+    <div class="juego" id="juego">
+      <div class="cielo" aria-hidden="true"><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice"><path fill="#0f1d3a" d="M0 300V190h70v-24l46-28 46 28v34h60v-34h64v-60l22-70 22 70v20q62-44 124 0V76l22-70 22 70v90h62v34h58v-46l48-28 48 28v30h86v116z"/><g fill="#ffc62b"><path d="M96 190h16v26H96zM126 190h16v26h-16zM246 190h16v24h-16zM296 128h12v26h-12zM494 128h12v26h-12zM566 196h16v24h-16zM652 186h16v26h-16zM690 186h16v26h-16z"/><circle cx="400" cy="152" r="15"/></g></svg></div>
+      <svg class="banderines" viewBox="0 0 800 110" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="banderines"></svg>
+      <div class="marcador"><span id="tema">Tema 1 de 4</span><span class="cuenta">Racha <b id="racha">0</b></span><span id="pisotones" role="img"></span><button class="sonido" id="sonido" type="button">Quitar sonido</button></div>
+      <div class="piso" aria-hidden="true"><div class="tabla" id="tabla"><span class="linea" id="linea"></span></div></div>
+      <div class="pareja" id="pareja"></div>
+      <div id="gritos" aria-hidden="true"></div>
+      <div class="pies"><button class="pisa" type="button"><span>Izquierdo</span></button><button class="pisa" type="button"><span>Derecho</span></button></div>
+      <div class="tarjeta" id="tarjeta" role="status">
+        <h4 id="tarjetaT">¿Bailamos?</h4>
+        <p id="tarjetaP">Sube el volumen: la cumbia te lleva.</p>
+        <button class="btn" id="bailar" type="button">Sacar a bailar</button>
+        <a class="enlace" id="retar" href="https://wa.me/" hidden>Retar a alguien por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+  </section>
+
