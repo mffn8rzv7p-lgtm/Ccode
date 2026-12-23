@@ -150,7 +150,7 @@ if (!calma && matchMedia('(hover:hover)').matches) cartel.addEventListener('poin
     const o = gratis.find(x => x.id === id);
     $('boleteria').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.obra === id));
     $('enYoutube').href = ver(o.video.id);
-    $('pantalla').innerHTML = `<button class="afiche" type="button" style="--f:${esc(o.afiche.fondo)};--l:${esc(o.afiche.letra)}" aria-label="Reproducir ${esc(o.titulo)}"><b>${esc(o.titulo)}</b><img src="${esc(o.afiche.foto)}" alt="" loading="lazy"><i>${o.video.entera ? 'Ver completa' : 'Ver fragmento'}</i></button>`;
+    $('pantalla').innerHTML = `<button class="afiche" type="button" style="--f:${esc(o.afiche.fondo)};--l:${esc(o.afiche.letra)}" aria-label="Reproducir ${esc(o.titulo)}"><b>${esc(o.titulo)}</b><img src="${esc(o.afiche.foto)}" alt="" fetchpriority="low"><i>${o.video.entera ? 'Ver completa' : 'Ver fragmento'}</i></button>`;
     // El video de YouTube solo se carga cuando alguien le da play.
     const boton = $('pantalla').firstChild;
     boton.addEventListener('click', () => {
