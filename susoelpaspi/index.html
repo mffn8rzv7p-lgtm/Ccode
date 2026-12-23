@@ -31,6 +31,7 @@
     <a href="#funciones">Funciones</a>
     <a href="#quien">Suso y Dany</a>
     <a href="#obras">Obras</a>
+    <a href="#verbena">Verbena</a>
     <a href="#pide">Pide a Suso</a>
     <a href="#cotiza">Cotiza un show</a>
   </nav>
@@ -100,6 +101,30 @@
     <div><div class="pantalla" id="pantalla"></div><a class="enlace" id="enYoutube" href="https://www.youtube.com/@SUSOELPASPITV">Abrir en YouTube</a></div>
   </section>
 
+  <section class="verbena" id="verbena" aria-labelledby="verbT">
+    <div class="verbTxt">
+      <h2 id="verbT">Saca a bailar en la verbena</h2>
+      <p>Suso ya consiguió pareja. Marca el paso cuando la huella llegue a la línea: pie izquierdo o pie derecho.</p>
+      <p>Son cuatro temas, cada uno más rápido. A los tres pisotones te dejan solo en la pista.</p>
+      <p class="teclas">En computador usa las flechas ← y →. En celular, toca los pies.</p>
+    </div>
+    <div class="juego" id="juego">
+      <div class="cielo" aria-hidden="true"><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice"><path fill="#0f1d3a" d="M0 300V190h70v-24l46-28 46 28v34h60v-34h64v-60l22-70 22 70v20q62-44 124 0V76l22-70 22 70v90h62v34h58v-46l48-28 48 28v30h86v116z"/><g fill="#ffc62b"><path d="M96 190h16v26H96zM126 190h16v26h-16zM246 190h16v24h-16zM296 128h12v26h-12zM494 128h12v26h-12zM566 196h16v24h-16zM652 186h16v26h-16zM690 186h16v26h-16z"/><circle cx="400" cy="152" r="15"/></g></svg></div>
+      <svg class="banderines" viewBox="0 0 800 110" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="banderines"></svg>
+      <div class="marcador"><span id="tema">Tema 1 de 4</span><span class="cuenta">Racha <b id="racha">0</b></span><span id="pisotones" role="img"></span><button id="sonido" type="button">Quitar sonido</button></div>
+      <div class="piso" aria-hidden="true"><div class="tabla" id="tabla"><span class="linea" id="linea"></span></div></div>
+      <div class="pareja" id="pareja"></div>
+      <div id="gritos" aria-hidden="true"></div>
+      <div class="pies"><button class="pisa" type="button"><span>Izquierdo</span></button><button class="pisa" type="button"><span>Derecho</span></button></div>
+      <div class="tarjeta" id="tarjeta" role="status">
+        <h3 id="tarjetaT">¿Bailamos?</h3>
+        <p id="tarjetaP">Sube el volumen: la cumbia te lleva.</p>
+        <button class="btn" id="bailar" type="button">Sacar a bailar</button>
+        <a class="enlace" id="retar" href="https://wa.me/" hidden>Retar a alguien por WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
   <section class="pide banda" id="pide">
     <h2>¿El SusoTour no pasa por tu ciudad?</h2>
     <form id="fPide" novalidate>
@@ -165,5 +190,6 @@
 <script src="funciones.js"></script>
 <script src="obras.js"></script>
 <script src="app.js"></script>
+<script src="verbena.js"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.cont
 const seccion = new IntersectionObserver(es => es.forEach(e => {
   menu.querySelector(`[href="#${e.target.id}"]`).classList.toggle('aqui', e.isIntersecting);
 }), { rootMargin: '-45% 0px -50%' });
-['funciones', 'quien', 'obras', 'pide', 'cotiza'].forEach(id => seccion.observe($(id)));
+['funciones', 'quien', 'obras', 'verbena', 'pide', 'cotiza'].forEach(id => seccion.observe($(id)));
 
 /* ---------- Cartel: profundidad con el puntero ---------- */
 const cartel = $('cartel');
