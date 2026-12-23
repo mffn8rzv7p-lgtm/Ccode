@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suso el Paspi · SusoTour: funciones y boletas</title>
+<title>Suso el Paspi · SusoTour 2027: funciones y boletas</title>
 <meta name="description" content="Próximas funciones de Suso el Paspi: fechas, teatros y boletas del SusoTour. Pide a Suso en tu ciudad o cotiza un show con Suso o Dany Hoyos.">
 <link rel="canonical" href="https://www.susoelpaspi.com.co/">
 <meta name="theme-color" content="#2f6fb0">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CO">
 <meta property="og:site_name" content="Suso el Paspi">
-<meta property="og:title" content="Suso el Paspi · SusoTour">
+<meta property="og:title" content="Suso el Paspi · SusoTour 2027">
 <meta property="og:description" content="Mira las próximas funciones y compra tus boletas.">
 <meta property="og:image" content="https://www.susoelpaspi.com.co/img/compartir.jpg">
 <meta property="og:image:width" content="1200">
@@ -30,7 +30,8 @@
   <nav id="menu" aria-label="Principal">
     <a href="#funciones">Funciones</a>
     <a href="#quien">Suso y Dany</a>
-    <a href="#embolar">Embolar</a>
+    <a href="#obras">Obras</a>
+    <a href="#conquista">Conquista</a>
     <a href="#pide">Pide a Suso</a>
     <a href="#cotiza">Cotiza un show</a>
   </nav>
@@ -40,9 +41,9 @@
 
 <main id="inicio">
   <section class="cartel" id="cartel" aria-label="SusoTour">
-    <h1 aria-label="SusoTour"><span>Suso</span><span>Tour</span></h1>
+    <h1><span class="vh" id="tituloTour">SusoTour 2027</span><span aria-hidden="true">Suso</span><span aria-hidden="true">Tour</span></h1>
+    <p class="anio" id="anio" aria-hidden="true"><span>20</span><span>27</span></p>
     <img class="suso" src="img/suso-cajon.webp" srcset="img/suso-cajon-700.webp 700w, img/suso-cajon.webp 1100w" sizes="(max-width:700px) 125vw, 900px" width="1011" height="705" fetchpriority="high" alt="Suso el Paspi con el pulgar arriba, saco a cuadros y su cajón de embolar en la mano">
-    <p class="lema">En vivo y<br>en el teatro</p><p class="lema" id="anio" aria-hidden="true"></p>
     <div class="telon" aria-hidden="true"><i></i><i></i></div>
   </section>
   <div class="proxima" id="proxima"></div>
@@ -76,44 +77,42 @@
     <div class="dos">
       <figure>
         <img src="img/suso-amarillo.webp" width="900" height="900" loading="lazy" alt="Suso el Paspi riéndose con las manos arriba, saco azul a cuadros y bufanda roja">
-        <figcaption><h3>Suso</h3><p>Es embolador, tiene una sola ceja y le mete eses a todo. Pasó más de quince años en la televisión nacional con The Suso’s Show, por Caracol. Ahora vive en el teatro.</p></figcaption>
+        <figcaption><h3>Suso</h3><p>Es un galán de pueblo: una sola ceja, bufanda en todo clima y la seguridad del que se sabe irresistible. De oficio, embolador; de vocación, enamorado. Pasó más de quince años en Caracol con The Suso’s Show y ahora vive en el teatro.</p></figcaption>
       </figure>
       <figure>
         <img src="img/dany-silletas.webp" width="900" height="1125" loading="lazy" alt="Dany Hoyos recostado y sonriente en la silletería roja de un teatro vacío">
         <figcaption><h3>Dany</h3><p>Dany Alejandro Hoyos creó a Suso y lo interpreta. También se sube al escenario como él mismo, a contar con humor las historias propias que a Suso no le tocan.</p></figcaption>
       </figure>
     </div>
-    <ul class="obras">
-      <li><h3>Puro Teatro</h3><p>Con Suso. Cada función es inédita: el show no se repite.</p><a href="#funciones">Ver fechas</a></li>
-      <li><h3>Cuando el Show se Acaba</h3><p>Con Dany. Su monólogo personal, sin disfraz.</p><a href="#cotiza" data-quien="Dany Hoyos">Cotizar</a></li>
-      <li><h3>El Club de los Vulnerables</h3><p>Con Dany y Suso en la misma noche.</p><a href="#cotiza" data-quien="Suso y Dany">Cotizar</a></li>
-      <li><h3>Suso a la carta</h3><p>Con Suso. La obra completa está gratis en su canal.</p><a href="https://www.youtube.com/@SUSOELPASPITV">Ver en YouTube</a></li>
-    </ul>
   </section>
 
-  <section class="embolar" id="embolar" aria-labelledby="embT">
-    <div class="embTxt">
-      <h2 id="embT">Échale una mano a Suso: embola este zapato</h2>
-      <p id="embP" aria-live="polite">Frota el trapo de lado a lado hasta que brille.</p>
-      <div class="medidor" role="progressbar" aria-label="Brillo del zapato" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="medidor"><i></i></div>
-      <div class="acciones">
-        <button class="btn rojo" id="otro" type="button">Cambiar de zapato</button>
-        <button class="enlace" id="solo" type="button">Que lo embole Suso</button>
-      </div>
-    </div>
-    <div class="zapato" id="zapato">
-      <div id="brillante"></div>
-      <canvas id="polvo" width="1200" height="660" aria-hidden="true"></canvas>
-      <svg id="trapo" viewBox="0 0 120 90" aria-hidden="true"><path fill="#a50e14" d="M12 34C22 14 44 22 58 14s40-6 50 14-4 26 2 40-26 20-44 14-34 8-46-4-16-28-8-44z"/><path fill="#d3141c" d="M14 30C24 10 46 18 60 10s36-4 46 14-4 24 0 36-24 18-42 12-32 8-42-4-16-22-8-38z"/><path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" d="M26 30c12 6 20-4 34 2s24 0 34-4M24 46c14 8 26-2 40 4s20 0 30-2M34 62c10 4 20-4 32 0"/></svg>
-    </div>
+  <section class="obras banda" id="obras">
+    <h2>Las obras</h2>
+    <div id="listaObras"></div>
   </section>
 
-  <section class="carta" aria-labelledby="cartaT">
-    <img src="img/suso-carta.webp" width="751" height="551" loading="lazy" alt="Suso bailando con cara de susto, saco azul de pata de gallo">
-    <div>
-      <h2 id="cartaT">Mientras llega la función</h2>
-      <p>Suso a la carta, la obra completa, está gratis en su canal de YouTube. Véanla hasta el final, que hay sorpresa.</p>
-      <a class="btn" href="https://www.youtube.com/@SUSOELPASPITV?sub_confirmation=1">Verla en YouTube</a>
+  <section class="cine" id="cine" aria-labelledby="cineT">
+    <div class="cineTxt">
+      <h2 id="cineT">Teatro gratis en tu casa</h2>
+      <p>Escoge y dale play. Son del canal oficial de Suso en YouTube.</p>
+      <div class="boleteria" id="boleteria" role="group" aria-label="Escoge una obra"></div>
+      <a class="btn" href="https://www.youtube.com/@SUSOELPASPITV?sub_confirmation=1">Suscribirse al canal</a>
+    </div>
+    <div><div class="pantalla" id="pantalla"></div><a class="enlace" id="enYoutube" href="https://www.youtube.com/@SUSOELPASPITV">Abrir en YouTube</a></div>
+  </section>
+
+  <section class="conquista" id="conquista" aria-labelledby="conqT">
+    <div class="conqTxt">
+      <h2 id="conqT">Ayúdale a Suso a conquistar</h2>
+      <p id="conqP" aria-live="polite">Toca la ventana cuando se asome la enamorada y Suso le tira una flor. Si se asoma la suegra, quieto: hay baldado de agua.</p>
+      <blockquote id="piropo" hidden></blockquote>
+      <dl class="marca"><div><dt>Flores entregadas</dt><dd id="flores">0</dd></div><div><dt>Segundos</dt><dd id="segundos">30</dd></div></dl>
+      <div class="acciones"><button class="btn rojo" id="jugar" type="button">Empezar la conquista</button><a class="enlace" id="mandar" href="https://wa.me/" hidden>Mandar el piropo por WhatsApp</a></div>
+    </div>
+    <div class="pueblo" id="pueblo">
+      <div class="tejas" aria-hidden="true"></div>
+      <div class="fachada" id="fachada"></div>
+      <img class="galan" id="galan" src="img/suso-galan.webp" width="760" height="704" loading="lazy" alt="Suso debajo del balcón, con las manos arriba">
     </div>
   </section>
 
@@ -180,6 +179,7 @@
 </footer>
 
 <script src="funciones.js"></script>
+<script src="obras.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
