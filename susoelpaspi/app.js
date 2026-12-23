@@ -89,7 +89,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.cont
 const seccion = new IntersectionObserver(es => es.forEach(e => {
   menu.querySelector(`[href="#${e.target.id}"]`).classList.toggle('aqui', e.isIntersecting);
 }), { rootMargin: '-45% 0px -50%' });
-['funciones', 'quien', 'obras', 'conquista', 'pide', 'cotiza'].forEach(id => seccion.observe($(id)));
+['funciones', 'quien', 'obras', 'pide', 'cotiza'].forEach(id => seccion.observe($(id)));
 
 /* ---------- Cartel: profundidad con el puntero ---------- */
 const cartel = $('cartel');
@@ -150,7 +150,7 @@ if (!calma && matchMedia('(hover:hover)').matches) cartel.addEventListener('poin
     const o = gratis.find(x => x.id === id);
     $('boleteria').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.obra === id));
     $('enYoutube').href = ver(o.video.id);
-    $('pantalla').innerHTML = `<button class="afiche" type="button" style="--f:${esc(o.afiche.fondo)};--l:${esc(o.afiche.letra)}" aria-label="Reproducir ${esc(o.titulo)}"><b>${esc(o.titulo)}</b><img src="${esc(o.afiche.foto)}" alt="" fetchpriority="low"><i>${o.video.entera ? 'Ver completa' : 'Ver fragmento'}</i></button>`;
+    $('pantalla').innerHTML = `<button class="afiche ${esc(o.afiche.trama)}" type="button" style="--f:${esc(o.afiche.fondo)};--l:${esc(o.afiche.letra)}" aria-label="Reproducir ${esc(o.titulo)}"><b>${esc(o.titulo)}</b><i>${o.video.entera ? 'Ver completa' : 'Ver fragmento'}</i></button>`;
     // El video de YouTube solo se carga cuando alguien le da play.
     const boton = $('pantalla').firstChild;
     boton.addEventListener('click', () => {
@@ -162,96 +162,6 @@ if (!calma && matchMedia('(hover:hover)').matches) cartel.addEventListener('poin
   $('boleteria').addEventListener('click', e => { const b = e.target.closest('button'); if (b) elegir(b.dataset.obra); });
   document.querySelectorAll('[data-ver]').forEach(a => a.addEventListener('click', () => elegir(a.dataset.ver, true)));
   if (gratis.length) elegir(gratis[0].id); else $('cine').hidden = true;
-}
-
-/* ---------- Conquista ---------- */
-{
-  const PIROPOS = [
-    'Tengo una sola ceja, pero la levanto por usted.',
-    'Quién fuera geranio, para vivir en ese balcón.',
-    'Usted es como las fiestas del pueblo: uno todo el año esperando.',
-    'Por usted me baño hasta el día que no toca.',
-    'Usted es como el último bus para la vereda: si se me va, no duermo.',
-    'Con usted al lado, hasta la misa de siete me parece corta.',
-    'Usted no camina, usted hace procesión: todo el mundo sale a mirar.'
-  ];
-  const NOVIA = '<svg viewBox="0 0 120 118" aria-hidden="true"><path fill="#2a1512" d="M22 118C10 70 18 14 60 12s52 56 38 106z"/><path fill="#d3141c" d="M14 118c2-20 18-27 34-29h24c16 2 32 9 34 29z"/><path fill="#b9764f" d="M49 74h22v18c-6 8-16 8-22 0z"/><ellipse cx="60" cy="54" rx="25" ry="29" fill="#d08c62"/><path fill="#2a1512" d="M33 52C32 26 48 20 62 21s27 10 25 31C80 48 72 40 68 31 60 42 46 47 33 52z"/><path fill="none" stroke="#2a1512" stroke-width="3" stroke-linecap="round" d="M44 54q5-6 10 0M66 54q5-6 10 0"/><circle cx="43" cy="64" r="5" fill="#e2604f" opacity=".55"/><circle cx="77" cy="64" r="5" fill="#e2604f" opacity=".55"/><path fill="#fff" stroke="#a50e14" stroke-width="3" stroke-linejoin="round" d="M50 67q10 4 20 0-3 11-10 11t-10-11z"/><g fill="#ffc62b"><circle cx="88" cy="28" r="6"/><circle cx="96" cy="35" r="6"/><circle cx="86" cy="38" r="6"/></g><circle cx="90" cy="34" r="4.500" fill="#d3141c"/></svg>';
-  const SUEGRA = '<svg viewBox="0 0 120 118" aria-hidden="true"><path fill="#13804a" d="M8 118c2-22 20-29 38-31h28c18 2 36 9 38 31z"/><path fill="#c48a68" d="M48 72h24v18H48z"/><g fill="#a9a3a0"><circle cx="60" cy="32" r="28"/></g><g fill="#ef8fb0" stroke="#b9486f" stroke-width="2"><rect x="26" y="20" width="18" height="11" rx="5"/><rect x="51" y="5" width="18" height="11" rx="5"/><rect x="76" y="20" width="18" height="11" rx="5"/><rect x="38" y="11" width="16" height="10" rx="5"/><rect x="67" y="11" width="16" height="10" rx="5"/></g><ellipse cx="60" cy="54" rx="26" ry="27" fill="#d9a27f"/><path stroke="#5b5350" stroke-width="5" stroke-linecap="round" d="M40 43l14 6M80 43l-14 6"/><g fill="#fff" stroke="#141010" stroke-width="2.500"><circle cx="48" cy="55" r="8"/><circle cx="72" cy="55" r="8"/><path d="M56 55h8" fill="none"/></g><circle cx="49" cy="56" r="3"/><circle cx="71" cy="56" r="3"/><path fill="none" stroke="#7a2b20" stroke-width="4" stroke-linecap="round" d="M50 75q10-8 20 0"/><path fill="#2f6fb0" d="M24 86h56l-7 32H31z"/><ellipse cx="52" cy="86" rx="28" ry="6" fill="#8fd3ee" stroke="#1f4f82" stroke-width="3"/></svg>';
-  const BALCON = '<svg class="balcon" viewBox="0 0 150 52" aria-hidden="true"><g fill="var(--c)"><rect y="12" width="150" height="6"/><rect y="44" width="150" height="8"/>' + [...Array(10)].map((_, i) => `<path d="M${5 + i * 15} 18h5v6l2 6-2 6v8h-5v-8l-2-6 2-6z"/>`).join('') + '</g>' + [12, 32, 54, 97, 118, 138].map((x, i) => `<circle cx="${x}" cy="${12 + i % 2 * 3}" r="9" fill="#13804a"/><circle cx="${x - 4}" cy="7" r="4.500" fill="#d3141c"/><circle cx="${x + 4}" cy="9" r="4.500" fill="#ef4a4f"/>`).join('') + '</svg>';
-  const FLOR = '<path fill="none" stroke="#13804a" stroke-width="5" stroke-linecap="round" d="M30 34v42"/><path fill="#13804a" d="M30 62c10-12 18-10 22-6-6 8-14 10-22 6z"/><path fill="#a50e14" d="M8 14c4 24 12 28 22 28s18-4 22-28c-8 0-12 4-14 6-2-6-6-10-8-12-2 2-6 6-8 12-2-2-6-6-14-6z"/><path fill="#ef4a4f" d="M30 8c-7 7-10 15-8 24 4 4 12 4 16 0 2-9-1-17-8-24z"/>';
-  const COLOR = ['#d3141c', '#13804a', '#2f6fb0', '#2f6fb0', '#d3141c'];
-
-  const pueblo = $('pueblo'), galan = $('galan');
-  $('fachada').innerHTML = COLOR.map((c, i) => `<button class="ventana" type="button" style="--c:${c}" aria-label="Ventana ${i + 1}, cerrada"><span class="vano"></span><span class="hojas"><i class="hoja"></i><i class="hoja"></i></span>${i < 3 ? BALCON : ''}</button>`).join('');
-  const V = [...pueblo.querySelectorAll('.ventana')];
-  let jugando = false, fin = 0, puntos = 0, reloj = 0, ultima = -1, rondas = 0;
-
-  const abre = (v, quien) => {
-    v.querySelector('.vano').innerHTML = quien === 'novia' ? NOVIA : SUEGRA;
-    v.getBoundingClientRect();
-    v.dataset.quien = quien; v.classList.add('abierta');
-    v.setAttribute('aria-label', `Ventana ${V.indexOf(v) + 1}, ${quien === 'novia' ? 'la enamorada' : 'la suegra'}`);
-  };
-  const cierra = v => { clearTimeout(v.t); delete v.dataset.quien; v.classList.remove('abierta'); v.setAttribute('aria-label', `Ventana ${V.indexOf(v) + 1}, cerrada`); };
-  const centro = (el, fx = .5, fy = .5) => { const a = el.getBoundingClientRect(), b = pueblo.getBoundingClientRect(); return [a.left - b.left + a.width * fx, a.top - b.top + a.height * fy]; };
-
-  const lanza = (v, llega) => {
-    const f = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    f.setAttribute('viewBox', '0 0 60 80'); f.setAttribute('class', 'flor'); f.innerHTML = FLOR; pueblo.append(f);
-    const [x0, y0] = centro(galan, .9, .38), [x1, y1] = centro(v, .5, .6), m = f.getBoundingClientRect().width / 2;
-    const p = (x, y, g) => `translate(${x - m}px,${y - m}px) rotate(${g}deg)`;
-    const a = f.animate([{ transform: p(x0, y0, 0) }, { transform: p((x0 + x1) / 2, Math.min(y0, y1) - 40, 200), easing: 'ease-in' }, { transform: p(x1, y1, 360) }], { duration: calma ? 1 : 340, easing: 'ease-out', fill: 'forwards' });
-    a.onfinish = () => { llega(); setTimeout(() => f.remove(), 260); };
-  };
-  const baldado = v => {
-    const [x0, y0] = centro(v, .5, .8), [x1, y1] = centro(galan, .5, .25);
-    for (let i = 0; i < 14; i++) {
-      const g = document.createElement('i'); g.className = 'gota'; pueblo.append(g);
-      const x = x1 + (Math.random() - .5) * galan.clientWidth * .8;
-      g.animate([{ transform: `translate(${x0}px,${y0}px)`, opacity: 1 }, { transform: `translate(${x}px,${y1 + Math.random() * 40}px)`, opacity: 1, offset: .7 }, { transform: `translate(${x}px,${y1 + 120}px)`, opacity: 0 }], { duration: calma ? 1 : 520 + i * 18, easing: 'ease-in', fill: 'both' }).onfinish = () => g.remove();
-    }
-    if (!calma) galan.animate([-1, 1, -1, 1, 0].map(s => ({ transform: `translateX(calc(-50% + ${s * 8}px)) rotate(${s * 2}deg)` })), { duration: 420, delay: 300 });
-  };
-
-  const asoma = () => {
-    if (!jugando) return;
-    const queda = fin - performance.now(), ritmo = Math.max(0, Math.min(1, queda / 30000));
-    const libres = V.filter((v, i) => !v.dataset.quien && i !== ultima);
-    const v = libres[Math.floor(Math.random() * libres.length)];
-    if (v) { ultima = V.indexOf(v); abre(v, Math.random() < .68 ? 'novia' : 'suegra'); v.t = setTimeout(() => cierra(v), 950 + 750 * ritmo); }
-    setTimeout(asoma, 480 + 380 * ritmo);
-  };
-  const cuentaAtras = () => {
-    const s = Math.max(0, Math.ceil((fin - performance.now()) / 1000));
-    $('segundos').textContent = s;
-    if (!s) termina();
-  };
-  const termina = () => {
-    jugando = false; clearInterval(reloj); V.forEach(cierra); rondas++;
-    const p = PIROPOS[(puntos + rondas) % PIROPOS.length], n = `${puntos} ${puntos === 1 ? 'flor' : 'flores'}`;
-    $('conqP').textContent = puntos >= 18 ? `${n}. Eso ya no es conquista, es matrimonio.` : puntos >= 9 ? `${n}. Ya le contestan el saludo. Cierra con este piropo:` : `${n}. Hasta al más galán lo dejan esperando. Prueba con este piropo:`;
-    $('piropo').textContent = p; $('piropo').hidden = false;
-    $('mandar').href = 'https://wa.me/?text=' + encodeURIComponent(`${p}\n\nSuso me ayudó con el piropo. Conquista tú también: https://www.susoelpaspi.com.co/#conquista`);
-    $('mandar').hidden = false; $('jugar').hidden = false; $('jugar').textContent = 'Otra ronda';
-  };
-  const empieza = () => {
-    if (jugando) return;
-    V.forEach(cierra); jugando = true; puntos = 0; ultima = -1; fin = performance.now() + 30000;
-    $('flores').textContent = 0; $('piropo').hidden = true; $('mandar').hidden = true; $('jugar').hidden = true;
-    $('conqP').textContent = 'Flor para la enamorada. A la suegra, ni la mires.';
-    pueblo.scrollIntoView({ block: 'nearest', behavior: calma ? 'auto' : 'smooth' });
-    clearInterval(reloj); reloj = setInterval(cuentaAtras, 200); cuentaAtras(); setTimeout(asoma, 500);
-  };
-  $('jugar').addEventListener('click', empieza);
-  V.forEach(v => v.addEventListener('click', () => {
-    if (!jugando) return empieza();
-    const quien = v.dataset.quien;
-    if (!quien || v.dataset.dado) return;
-    v.dataset.dado = 1; clearTimeout(v.t);
-    puntos = Math.max(0, puntos + (quien === 'novia' ? 1 : -1));
-    lanza(v, () => { $('flores').textContent = puntos; if (quien === 'suegra') baldado(v); setTimeout(() => { delete v.dataset.dado; cierra(v); }, 300); });
-  }));
-  abre(V[1], 'novia'); abre(V[4], 'suegra');
 }
 
 /* ---------- Pide a Suso ---------- */

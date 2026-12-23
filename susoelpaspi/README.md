@@ -3,7 +3,7 @@
 Sitio estático, sin compilación ni dependencias.
 
 - **Publicar una función:** edita solo `funciones.js` y súbelo. Las fechas que pasan se mueven solas a «Ya bajó el telón».
-- **Reseñas y videos:** edita `obras.js`. El juego y sus piropos están en `app.js`, sección «Conquista».
+- **Reseñas y videos:** edita `obras.js`.
 - **Ver en local:** `python3 -m http.server` dentro de esta carpeta.
 - **Publicar el sitio:** sube el contenido de la carpeta a `public_html` en Hostinger. Guarda antes una copia de lo que hay. Si ya existe un `.htaccess`, agrega estas reglas al suyo en vez de reemplazarlo.
 - La carpeta `img/` vieja puede quedarse: los nombres nuevos no chocan con los anteriores.
