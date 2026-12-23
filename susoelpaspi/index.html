@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suso el Paspi · SusoTour: funciones y boletas</title>
+<meta name="description" content="Próximas funciones de Suso el Paspi: fechas, teatros y boletas del SusoTour. Pide a Suso en tu ciudad o cotiza un show con Suso o Dany Hoyos.">
+<link rel="canonical" href="https://www.susoelpaspi.com.co/">
+<meta name="theme-color" content="#2f6fb0">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="Suso el Paspi">
+<meta property="og:title" content="Suso el Paspi · SusoTour">
+<meta property="og:description" content="Mira las próximas funciones y compra tus boletas.">
+<meta property="og:image" content="https://www.susoelpaspi.com.co/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.susoelpaspi.com.co/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="preload" href="fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#funciones">Ir a las funciones</a>
+
+<header>
+  <a class="logo" href="#inicio"><img src="img/logo.webp" width="300" height="170" alt="Suso el Paspi, inicio"></a>
+  <nav id="menu" aria-label="Principal">
+    <a href="#funciones">Funciones</a>
+    <a href="#quien">Suso y Dany</a>
+    <a href="#embolar">Embolar</a>
+    <a href="#pide">Pide a Suso</a>
+    <a href="#cotiza">Cotiza un show</a>
+  </nav>
+  <a class="btn chico" data-comprar href="#funciones">Comprar boletas</a>
+  <button class="hamb" id="abreMenu" aria-expanded="false" aria-controls="menu" aria-label="Menú"><i></i><i></i></button>
+</header>
+
+<main id="inicio">
+  <section class="cartel" id="cartel" aria-label="SusoTour">
+    <h1 aria-label="SusoTour"><span>Suso</span><span>Tour</span></h1>
+    <img class="suso" src="img/suso-cajon.webp" srcset="img/suso-cajon-700.webp 700w, img/suso-cajon.webp 1100w" sizes="(max-width:700px) 125vw, 900px" width="1011" height="705" fetchpriority="high" alt="Suso el Paspi con el pulgar arriba, saco a cuadros y su cajón de embolar en la mano">
+    <p class="lema">En vivo y<br>en el teatro</p><p class="lema" id="anio" aria-hidden="true"></p>
+    <div class="telon" aria-hidden="true"><i></i><i></i></div>
+  </section>
+  <div class="proxima" id="proxima"></div>
+
+  <section class="funciones banda" id="funciones">
+    <h2>Próximas funciones</h2>
+    <div id="lista">
+      <noscript><p>Puro Teatro, con Suso el Paspi. Sábado 20 de febrero de 2027, 8:00 p. m., Teatro Pablo Tobón Uribe, Medellín. <a href="https://tickets.eticketablanca.com/event/puro-teatro-jtp2bv?eventId=6b16f7e1efffef8646818bde">Comprar boletas</a></p></noscript>
+    </div>
+    <div id="pasadas"></div>
+  </section>
+
+  <section class="foco" id="foco" aria-labelledby="focoT">
+    <div class="focoTxt banda">
+      <h2 id="focoT" aria-live="polite">Se fue la luz. ¿Dónde está Suso?</h2>
+      <div>
+        <p id="focoP">Mueve el reflector por el teatro hasta que lo encuentres.</p>
+        <button class="btn blanco" id="luz" type="button">Prender la luz</button>
+      </div>
+    </div>
+    <div class="sala" id="sala">
+      <picture>
+        <source media="(max-width:700px)" srcset="img/teatro-lleno-movil.webp" width="900" height="1178">
+        <img src="img/teatro-lleno.webp" width="1900" height="1065" loading="lazy" alt="Suso con los brazos abiertos delante de un teatro lleno. Dice: ¡Nos vemos en el teatro! Y en YouTube">
+      </picture>
+    </div>
+  </section>
+
+  <section class="quien banda" id="quien">
+    <h2>Uno se pone el sombrero. <br>El otro se lo quita.</h2>
+    <div class="dos">
+      <figure>
+        <img src="img/suso-amarillo.webp" width="900" height="900" loading="lazy" alt="Suso el Paspi riéndose con las manos arriba, saco azul a cuadros y bufanda roja">
+        <figcaption><h3>Suso</h3><p>Es embolador, tiene una sola ceja y le mete eses a todo. Pasó más de quince años en la televisión nacional con The Suso’s Show, por Caracol. Ahora vive en el teatro.</p></figcaption>
+      </figure>
+      <figure>
+        <img src="img/dany-silletas.webp" width="900" height="1125" loading="lazy" alt="Dany Hoyos recostado y sonriente en la silletería roja de un teatro vacío">
+        <figcaption><h3>Dany</h3><p>Dany Alejandro Hoyos creó a Suso y lo interpreta. También se sube al escenario como él mismo, a contar con humor las historias propias que a Suso no le tocan.</p></figcaption>
+      </figure>
+    </div>
+    <ul class="obras">
+      <li><h3>Puro Teatro</h3><p>Con Suso. Cada función es inédita: el show no se repite.</p><a href="#funciones">Ver fechas</a></li>
+      <li><h3>Cuando el Show se Acaba</h3><p>Con Dany. Su monólogo personal, sin disfraz.</p><a href="#cotiza" data-quien="Dany Hoyos">Cotizar</a></li>
+      <li><h3>El Club de los Vulnerables</h3><p>Con Dany y Suso en la misma noche.</p><a href="#cotiza" data-quien="Suso y Dany">Cotizar</a></li>
+      <li><h3>Suso a la carta</h3><p>Con Suso. La obra completa está gratis en su canal.</p><a href="https://www.youtube.com/@SUSOELPASPITV">Ver en YouTube</a></li>
+    </ul>
+  </section>
+
+  <section class="embolar" id="embolar" aria-labelledby="embT">
+    <div class="embTxt">
+      <h2 id="embT">Échale una mano a Suso: embola este zapato</h2>
+      <p id="embP" aria-live="polite">Frota el trapo de lado a lado hasta que brille.</p>
+      <div class="medidor" role="progressbar" aria-label="Brillo del zapato" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="medidor"><i></i></div>
+      <div class="acciones">
+        <button class="btn rojo" id="otro" type="button">Cambiar de zapato</button>
+        <button class="enlace" id="solo" type="button">Que lo embole Suso</button>
+      </div>
+    </div>
+    <div class="zapato" id="zapato">
+      <div id="brillante"></div>
+      <canvas id="polvo" width="1200" height="660" aria-hidden="true"></canvas>
+      <svg id="trapo" viewBox="0 0 120 90" aria-hidden="true"><path fill="#a50e14" d="M12 34C22 14 44 22 58 14s40-6 50 14-4 26 2 40-26 20-44 14-34 8-46-4-16-28-8-44z"/><path fill="#d3141c" d="M14 30C24 10 46 18 60 10s36-4 46 14-4 24 0 36-24 18-42 12-32 8-42-4-16-22-8-38z"/><path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" d="M26 30c12 6 20-4 34 2s24 0 34-4M24 46c14 8 26-2 40 4s20 0 30-2M34 62c10 4 20-4 32 0"/></svg>
+    </div>
+  </section>
+
+  <section class="carta" aria-labelledby="cartaT">
+    <img src="img/suso-carta.webp" width="751" height="551" loading="lazy" alt="Suso bailando con cara de susto, saco azul de pata de gallo">
+    <div>
+      <h2 id="cartaT">Mientras llega la función</h2>
+      <p>Suso a la carta, la obra completa, está gratis en su canal de YouTube. Véanla hasta el final, que hay sorpresa.</p>
+      <a class="btn" href="https://www.youtube.com/@SUSOELPASPITV?sub_confirmation=1">Verla en YouTube</a>
+    </div>
+  </section>
+
+  <section class="pide banda" id="pide">
+    <h2>¿El SusoTour no pasa por tu ciudad?</h2>
+    <form id="fPide" novalidate>
+      <p>Pídeselo a Suso por Instagram. Entre más gente lo pida, más cerca está la gira de llegar allá.</p>
+      <label for="ciudad">Tu ciudad</label>
+      <div class="fila">
+        <input id="ciudad" name="ciudad" list="ciudades" autocomplete="address-level2" placeholder="Pasto, Neiva, Madrid…">
+        <button class="btn" type="submit">Pedir a Suso</button>
+      </div>
+      <p class="aviso" id="avisoPide" role="status"></p>
+      <datalist id="ciudades"><option>Bogotá<option>Cali<option>Barranquilla<option>Cartagena<option>Bucaramanga<option>Pereira<option>Manizales<option>Armenia<option>Cúcuta<option>Ibagué<option>Neiva<option>Pasto<option>Villavicencio<option>Santa Marta<option>Montería<option>Valledupar<option>Popayán<option>Tunja<option>Rionegro<option>Miami<option>Nueva York<option>Madrid</datalist>
+    </form>
+  </section>
+
+  <section class="cotiza banda" id="cotiza">
+    <div>
+      <h2>Cotiza un show</h2>
+      <p>Para empresas, eventos privados y teatros. Llena lo que sepas y el mensaje queda escrito en WhatsApp para el equipo de Suso.</p>
+      <p>También por correo: Diana Velásquez, <a href="mailto:dvelasquez@tecreo.com.co">dvelasquez@tecreo.com.co</a></p>
+    </div>
+    <form id="fCotiza">
+      <fieldset><legend>¿Quién va?</legend>
+        <label><input type="radio" name="quien" id="qs" value="Suso el Paspi" checked><span>Suso</span></label>
+        <label><input type="radio" name="quien" id="qd" value="Dany Hoyos"><span>Dany</span></label>
+        <label><input type="radio" name="quien" id="qa" value="Suso y Dany"><span>Los dos</span></label>
+      </fieldset>
+      <fieldset><legend>¿Para qué?</legend>
+        <label><input type="radio" name="tipo" id="te" value="un evento de empresa" checked><span>Empresa</span></label>
+        <label><input type="radio" name="tipo" id="tp" value="un evento privado"><span>Evento privado</span></label>
+        <label><input type="radio" name="tipo" id="tt" value="una función en teatro"><span>Teatro</span></label>
+      </fieldset>
+      <div class="par">
+        <p><label for="donde">Ciudad</label><input id="donde" name="donde" list="ciudades" autocomplete="address-level2"></p>
+        <p><label for="cuando">Fecha</label><input id="cuando" name="cuando" type="date"></p>
+        <p><label for="cuantos">Asistentes</label><input id="cuantos" name="cuantos" inputmode="numeric" autocomplete="off"></p>
+      </div>
+      <blockquote id="mensaje" aria-label="Así queda tu mensaje"></blockquote>
+      <a class="btn rojo" id="enviar" href="https://wa.me/573122859269?text=Quiero%20cotizar%20un%20evento%20con%20Suso%20el%20Paspi.">Enviar por WhatsApp</a>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="saludo">
+    <h2>¿Algo para decirle a Suso?</h2>
+    <div><p>Un saludo, una historia o un chiste: Suso lee sus mensajes en Instagram.</p>
+    <a class="btn" href="https://ig.me/m/susoelpaspi">Escribirle a Suso</a></div>
+  </div>
+  <ul>
+    <li><a href="https://www.instagram.com/susoelpaspi/">Instagram</a></li>
+    <li><a href="https://www.youtube.com/@SUSOELPASPITV?sub_confirmation=1">YouTube</a></li>
+    <li><a href="https://www.tiktok.com/@susoelpaspioficial">TikTok</a></li>
+    <li><a href="https://www.facebook.com/susoelpaspioficial">Facebook</a></li>
+    <li><a href="https://x.com/susoelpaspi">X</a></li>
+  </ul>
+  <div class="legal">
+    <span>Suso el Paspi es un personaje de TE CREO SAS · Calle 27A #81-35, Medellín</span>
+    <span>Manager: Diana Velásquez · <a href="mailto:dvelasquez@tecreo.com.co">dvelasquez@tecreo.com.co</a></span>
+  </div>
+  <div class="grande" aria-hidden="true">Suso el Paspi</div>
+</footer>
+
+<script src="funciones.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
