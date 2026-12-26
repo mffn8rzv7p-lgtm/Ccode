@@ -96,7 +96,7 @@ dialog form{padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));displ
 </div></header>
 <main class="in">
 <section id="acceso" class="caja" hidden><h2 id="at"></h2><p class="soft" id="ap" style="margin-top:8px"></p>
- <form id="af"><label id="an">Tu nombre<input id="nombre" name="name" autocomplete="name" maxlength="40"></label><label>Correo<input id="email" name="email" type="email" autocomplete="username"></label><label>Contraseña<input id="pass" name="password" type="password"></label><p class="err" id="ae" role="alert" hidden></p><button class="main" id="ab"></button><button type="button" class="link" id="ac"></button></form></section>
+ <form id="af"><label id="an">Tu nombre<input id="nombre" name="name" autocomplete="name" maxlength="40"></label><label id="le">Correo<input id="email" name="email" type="email" autocomplete="username"></label><label id="lp"><span id="lpt">Contraseña</span><input id="pass" name="password" type="password"></label><p class="err" id="ae" role="alert" hidden></p><button class="main" id="ab"></button><button type="button" class="link" id="ac"></button><button type="button" class="link" id="ao"></button></form></section>
 <section id="crear" class="caja" hidden><h2>Los gastos de la casa, entre los dos</h2><p class="soft" style="margin-top:8px">Crea el hogar y luego invita a tu pareja con un enlace. Los dos ven y editan los mismos gastos y el mismo presupuesto. Lo que está en Personal sigue siendo solo tuyo.</p>
  <form id="hf"><label>Nombre del hogar<input id="hn" maxlength="40" placeholder="Nuestra casa"></label><button class="main">Crear hogar</button></form></section>
 <section id="inicio" class="cols">
@@ -116,7 +116,7 @@ dialog form{padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));displ
 <section id="ajustes" class="cols" hidden>
  <div class="stack"><h2 id="pt"></h2><label>Cuánto quieres gastar como máximo<input id="pres" inputmode="numeric" autocomplete="off"></label><button class="main" id="gpres">Guardar presupuesto</button>
  <div class="stack" id="inv"><h2 style="margin-top:16px">Tu hogar</h2><p id="invt"></p><button class="sec" id="invitar">Crear enlace de invitación</button><div class="cod" id="enlace" hidden></div><button class="sec" id="cenlace" hidden>Copiar enlace</button></div>
- <h2 style="margin-top:16px">Datos y cuenta</h2><button class="sec" id="copiar">Copiar el mes para Excel</button><button class="sec" id="bajar">Descargar todo para Excel</button><button class="sec" id="cero">Borrar todo y empezar en cero</button><button class="sec" id="salir">Cerrar sesión</button><p class="soft" id="nota">En esta demostración los gastos se guardan solo en este navegador.</p></div>
+ <h2 style="margin-top:16px">Datos y cuenta</h2><button class="sec" id="copiar">Copiar el mes para Excel</button><button class="sec" id="bajar">Descargar todo para Excel</button><button class="sec" id="cero">Borrar todo y empezar en cero</button><p id="micorreo" style="overflow-wrap:anywhere"></p><button class="sec" id="salir">Cerrar sesión</button><p class="soft" id="nota">En esta demostración los gastos se guardan solo en este navegador.</p></div>
  <div class="stack"><h2>Atajo para Apple Pay</h2><p class="soft">Se configura una vez en cada iPhone. El efectivo, las transferencias y la tarjeta física se anotan con el botón +.</p>
  <div class="stack" id="atajo"><p id="kt"></p><label>Los pagos entran a<select id="kesp"><option value="p">Personal</option><option value="h">Hogar</option></select></label><button class="main" id="kc"></button><button class="sec danger" id="ka">Anular mi clave</button>
  <div id="kn" class="stack" hidden><p><b>Copia tu clave ahora, no se vuelve a mostrar.</b> No la compartas: con ella se pueden anotar gastos a tu nombre.</p><div class="cod" id="kv"></div><button class="sec" id="kcop">Copiar clave</button></div></div>
@@ -207,6 +207,7 @@ function pinta(){
  $('pay').hidden=esp==='h'||(!DEMO&&!!S.clave);$('puso').hidden=esp!=='h';
  $('pt').textContent=esp==='h'?'Presupuesto del hogar':'Tu presupuesto personal';
  $('inv').hidden=esp!=='h'||!S.hogar;if(S.hogar)$('invt').textContent=`En ${S.hogar.nombre}: ${S.hogar.miembros.map(m=>m.nombre).join(' y ')}.`;
+ $('micorreo').textContent=S.yo.email?`Tu correo es ${S.yo.email}. Ahí llega el enlace si olvidas la contraseña.`:'';
  $('kc').textContent=S.clave?'Cambiar mi clave':'Crear mi clave';$('ka').hidden=!S.clave;$('kt').textContent=S.clave?`Tienes una clave activa. Los pagos entran a ${S.clave==='h'?'Hogar':'Personal'}.`:'Todavía no tienes clave.';$('kesp').lastElementChild.disabled=!S.hogar;
  if(falta){$('hero').hidden=true;return}
  const h=new Date(),act=mes===ym(h),L=delMes(mes),t=sum(L),q=PR-t,ap=S.hogar?sum(delMes(mes,'h').filter(g=>g.quien===S.yo.id)):0,d=loc(mes),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
@@ -282,7 +283,7 @@ $('kcop').onclick=()=>copia($('kv').textContent);
 $('ka').onclick=()=>hace('anularClave',{},()=>{$('kn').hidden=true;$('kv').textContent='';toast('Clave anulada. El atajo ya no puede anotar gastos.')});
 $('hf').onsubmit=e=>{e.preventDefault();hace('crearHogar',{nombre:$('hn').value.trim()},()=>{ir('ajustes');toast('Hogar creado. Ahora invita a tu pareja.')})};
 $('salir').onclick=async()=>{try{await pide('salir')}catch(e){return toast(e.message)}acceso()};
-let nuevo=false;
+let modo='entrar'; // entrar, nuevo, olvide o nueva (contraseña)
 const barra=v=>{$('seg').hidden=!v;document.querySelector('.mes').hidden=document.querySelector('nav').hidden=!v;$('acceso').hidden=v};
 function acceso(){
  S=null;barra(false);$('hoja').open&&$('hoja').close();$('kn').hidden=true;$('kv').textContent='';$('toast').hidden=true;$('pass').value='';
@@ -290,15 +291,21 @@ function acceso(){
  for(const x of['ult','lista','cats','aportes'])$(x).textContent='';
  delete document.documentElement.dataset.esp;pintaAcceso()}
 function pintaAcceso(){
- $('at').textContent=nuevo?'Crea tu cuenta':'Entra a tu cuenta';$('an').hidden=!nuevo;$('ab').textContent=nuevo?'Crear cuenta':'Entrar';$('pass').autocomplete=nuevo?'new-password':'current-password';
- $('ap').textContent=nuevo?texto:codigo?'Al entrar te unes al hogar de la invitación.':'Por ahora solo se entra con invitación.';$('ac').hidden=!codigo;$('ac').textContent=nuevo?'Ya tengo cuenta':'Crear una cuenta nueva';$('ae').hidden=true}
-let texto='';
-$('ac').onclick=()=>{nuevo=!nuevo;pintaAcceso()};
+ const nuevo=modo==='nuevo',olv=modo==='olvide',nva=modo==='nueva';
+ $('at').textContent=nuevo?'Crea tu cuenta':olv?'Recupera tu contraseña':nva?'Pon una contraseña nueva':'Entra a tu cuenta';$('ab').textContent=nuevo?'Crear cuenta':olv?'Enviarme el enlace':nva?'Guardar y entrar':'Entrar';
+ $('an').hidden=!nuevo;$('le').hidden=nva;$('lp').hidden=olv;$('ab').hidden=false;$('lpt').textContent=nva?'Contraseña nueva':'Contraseña';$('pass').autocomplete=nuevo||nva?'new-password':'current-password';
+ $('ao').hidden=nuevo;$('ao').textContent=olv||nva?'Volver a entrar':'Olvidé mi contraseña';
+ $('ap').textContent=nuevo?texto:olv?'Escribe el correo de tu cuenta y te enviamos un enlace.':nva?'Usa al menos 10 caracteres. Se cerrará la sesión en tus otros dispositivos.':codigo?'Al entrar te unes al hogar de la invitación.':'Por ahora solo se entra con invitación.';$('ac').hidden=!codigo||olv||nva;$('ac').textContent=nuevo?'Ya tengo cuenta':'Crear una cuenta nueva';$('ae').hidden=true}
+let texto='',reset='';
+$('ac').onclick=()=>{modo=modo==='nuevo'?'entrar':'nuevo';pintaAcceso()};
+$('ao').onclick=()=>{if(modo==='nueva')reset='';modo=modo==='entrar'?'olvide':'entrar';$('pass').value='';pintaAcceso()};
 $('af').onsubmit=async e=>{e.preventDefault();if(ocupado)return;ocupado=true;$('ae').hidden=true;
- try{S=await pide(nuevo?'registrar':'entrar',{codigo,nombre:$('nombre').value,email:$('email').value,pass:$('pass').value});$('pass').value='';ocupado=false;if(!nuevo)await une();entra()}
+ try{if(modo==='olvide'){await pide('olvide',{email:$('email').value});$('ap').textContent='Listo. Si ese correo tiene cuenta, en unos minutos llega el enlace. Mira también en correo no deseado. Vence en una hora.';$('le').hidden=$('ab').hidden=true;return}
+  if(modo==='nueva'){S=await pide('restablecer',{codigo:reset,pass:$('pass').value});reset='';$('pass').value='';entra();toast('Contraseña cambiada.');return}
+  const nuevo=modo==='nuevo';S=await pide(nuevo?'registrar':'entrar',{codigo,nombre:$('nombre').value,email:$('email').value,pass:$('pass').value});$('pass').value='';ocupado=false;if(!nuevo)await une();entra()}
  catch(z){$('ae').textContent=z.message;$('ae').hidden=false}finally{ocupado=false}};
 async function une(){if(!codigo)return;const c=codigo;codigo='';if(!S.hogar)try{S=await pide('unirse',{codigo:c});esp='h'}catch(e){setTimeout(()=>toast(e.message),0)}}
-function entra(){if(codigo&&S.hogar)esp='h';codigo='';nuevo=false;barra(true);ir('inicio')}
+function entra(){if(codigo&&S.hogar)esp='h';codigo='';modo='entrar';barra(true);ir('inicio')}
 async function refresca(){if(DEMO||!S||ocupado||document.hidden||$('hoja').open)return;const v=vuelta;try{const j=await pide('estado');if(v===vuelta&&S&&!ocupado&&!$('hoja').open){S=j;pinta()}}catch{}}
 document.addEventListener('visibilitychange',refresca);setInterval(refresca,20000);
 function inicia(d){if(d&&d.vista){mes=d.mes;esp=d.esp||'p';ir(d.vista);if(d.hoja){const g=S.gastos.find(g=>g.id===d.edit);abre(g);$('monto').value=d.monto;$('com').value=d.com;marca(d.cat);$('fecha').value=d.fecha;tocoCat=d.tc;tocoFecha=d.tf;ponFe(d.fe||'p');if(d.quien)$('quien').value=d.quien}}else ir('inicio')}
@@ -310,10 +317,11 @@ if(DEMO){
  const H=window.claude&&window.claude.hot;
  if(H){H.snapshot&&H.snapshot(()=>({vista,mes,esp,fe,quien:$('quien').value,hoja:$('hoja').open,edit,monto:$('monto').value,com:$('com').value,cat:document.querySelector('#fcats :checked')?.value||'otros',fecha:$('fecha').value,tc:tocoCat,tf:tocoFecha}));H.ready&&H.ready(d=>{if(d&&d.vista)inicia(d)})}
 }else(async()=>{
- addEventListener('hashchange',()=>/^#i-/.test(location.hash)&&location.reload());
- const m=location.hash.match(/^#i-([0-9a-f]{32})$/);if(m){codigo=m[1];history.replaceState(null,'',location.pathname)}
+ addEventListener('hashchange',()=>/^#[ir]-/.test(location.hash)&&location.reload());
+ const m=location.hash.match(/^#([ir])-([0-9a-f]{32})$/);if(m){if(m[1]==='i')codigo=m[2];else reset=m[2];history.replaceState(null,'',location.pathname)}
+ if(reset){modo='nueva';acceso();return}
  try{S=await pide('estado');await une();entra()}
- catch(e){let malo='';if(codigo)try{const i=await pide('invitacion',{codigo});nuevo=true;texto=i.inicial?'Es la primera cuenta de Sencillo. Después podrás invitar a tu pareja.':`${i.de} te invitó a llevar juntos los gastos de ${i.hogar}. Tus gastos personales solo los verás tú.`}catch(z){codigo='';malo=z.message}
+ catch(e){let malo='';if(codigo)try{const i=await pide('invitacion',{codigo});modo='nuevo';texto=i.inicial?'Es la primera cuenta de Sencillo. Después podrás invitar a tu pareja.':`${i.de} te invitó a llevar juntos los gastos de ${i.hogar}. Tus gastos personales solo los verás tú.`}catch(z){codigo='';malo=z.message}
   acceso();malo=malo||(e.message.startsWith('Entra')?'':e.message);if(malo){$('ae').textContent=malo;$('ae').hidden=false}}
 })();
 }

@@ -2,6 +2,7 @@
 // Servidor de Sencillo. Los datos viven en SQLite, fuera de la carpeta pública.
 declare(strict_types=1);
 const CODIGO_INICIAL = '8d25acdaacdad8f4c2c69e7be46d466fc67255c1f0f0885b5d97cf5848adf1b5'; // sha256 del código que crea la primera cuenta; deja de servir cuando hay una.
+const SITIO = 'https://timeless-khaki-lyrebird-88.hostingersite.com'; // fija a propósito: el encabezado Host lo puede falsificar quien pide el correo.
 const CATS = ['mercado','comer','transporte','hogar','servicios','salud','gustos','otros'];
 ini_set('display_errors', '0');
 date_default_timezone_set('America/Bogota');
@@ -11,6 +12,30 @@ header('Cache-Control: no-store');
 class Falla extends Exception {}
 function falla(string $m, int $c = 400): never { throw new Falla($m, $c); }
 function sha(string $s): string { return hash('sha256', $s); }
+
+// Copia diaria: la hace la primera visita del día, antes de cambiar nada. Quedan 30 días y el día 1 de cada mes por un año.
+function copia(PDO $d, string $dir): void {
+  $c = "$dir/copias"; $hoy = "$c/sencillo-" . date('Y-m-d') . '.sqlite';
+  if (is_file($hoy)) return;
+  if (!is_dir($c)) @mkdir($c, 0700, true);
+  $l = fopen("$dir/copias.lock", 'c');
+  if (!$l || !flock($l, LOCK_EX | LOCK_NB)) return;
+  $tmp = "$c/tmp.sqlite";
+  try {
+    clearstatcache();
+    if (is_file($hoy)) return;
+    @unlink($tmp);
+    $d->exec('VACUUM INTO ' . $d->quote($tmp));
+    if ((new PDO("sqlite:$tmp"))->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('copia dañada');
+    chmod($tmp, 0600); rename($tmp, $hoy);
+    // Solo se limpia lo viejo cuando la copia nueva quedó bien.
+    foreach (glob("$c/sencillo-????-??-??.sqlite") as $f) {
+      $x = substr(basename($f), 9, 10);
+      if ($x < date('Y-m-d', time() - (substr($x, 8) === '01' ? 366 : 30) * 86400)) unlink($f);
+    }
+  } catch (Throwable $e) { error_log('sencillo copia: ' . $e->getMessage()); }
+  finally { flock($l, LOCK_UN); fclose($l); }
+}
 
 function db(): PDO {
   static $d = null;
@@ -30,6 +55,8 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS invitaciones(codigo TEXT PRIMARY KEY, hogar INTEGER NOT NULL REFERENCES hogares(id), de INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS intentos(quien TEXT NOT NULL, t INTEGER NOT NULL);
     PRAGMA user_version=1;");
+  copia($d, $dir);
+  if ($d->query('PRAGMA user_version')->fetchColumn() < 2) $d->exec('CREATE TABLE IF NOT EXISTS restablecer(codigo TEXT PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL); PRAGMA user_version=2');
   return $d;
 }
 function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
@@ -63,6 +90,22 @@ function adivina(int $u, string $com): string {
   return 'otros';
 }
 
+function clave(mixed $p): string {
+  if (!is_string($p) || mb_strlen($p) < 10 || strlen($p) > 72) falla('La contraseña debe tener entre 10 y 72 caracteres.');
+  return password_hash($p, PASSWORD_BCRYPT);
+}
+function correo(string $a, string $asunto, string $texto): void {
+  $de = 'no-responder@' . parse_url(SITIO, PHP_URL_HOST);
+  $ok = mail($a, mb_encode_mimeheader($asunto, 'UTF-8'), chunk_split(base64_encode($texto)), ['From' => "Sencillo <$de>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => 'base64'], "-f$de");
+  if (!$ok) error_log('sencillo: no salió el correo para restablecer');
+}
+// Responde ya y sigue trabajando, para que el tiempo no delate si un correo tiene cuenta.
+function respondeYa(array $r): void {
+  echo json_encode($r, JSON_UNESCAPED_UNICODE);
+  if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+  elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+}
+
 function cookie(string $v, int $vence): void {
   $s = getenv('SENCILLO_DATOS') ? false : true; // sin HTTPS solo en pruebas locales
   setcookie('sencillo', $v, ['expires' => $vence, 'path' => '/', 'secure' => $s, 'httponly' => true, 'samesite' => 'Lax']);
@@ -84,7 +127,7 @@ function estado(int $id): array {
     $h['miembros'] = q('SELECT id,nombre FROM usuarios WHERE hogar=? ORDER BY id', [$u['hogar']])->fetchAll();
   }
   $g = q("SELECT id,usuario quien,CASE WHEN hogar IS NULL THEN 'p' ELSE 'h' END esp,monto,com,cat,fecha,t,via FROM gastos WHERE (usuario=? AND hogar IS NULL) OR hogar=?", [$id, $u['hogar'] ?? 0])->fetchAll();
-  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre']], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'gastos' => $g];
+  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email']], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'gastos' => $g];
 }
 function invitacion(string $c): ?array {
   return fila('SELECT i.*,h.nombre hogar_nombre,u.nombre de_nombre FROM invitaciones i JOIN hogares h ON h.id=i.hogar JOIN usuarios u ON u.id=i.de WHERE i.codigo=? AND i.vence>?', [sha($c), time()]);
@@ -117,11 +160,10 @@ function corre(string $op, array $d): array {
       return ['hogar' => $i['hogar_nombre'], 'de' => $i['de_nombre']];
     case 'registrar':
       freno($ip, 40);
-      $c = texto($d, 'codigo', 80); $n = texto($d, 'nombre', 40); $e = mb_strtolower(texto($d, 'email', 160)); $p = $d['pass'] ?? '';
+      $c = texto($d, 'codigo', 80); $n = texto($d, 'nombre', 40); $e = mb_strtolower(texto($d, 'email', 160)); 
       if ($n === '') falla('Escribe tu nombre.');
       if (!filter_var($e, FILTER_VALIDATE_EMAIL)) falla('Revisa el correo.');
-      if (!is_string($p) || mb_strlen($p) < 10 || strlen($p) > 72) falla('La contraseña debe tener entre 10 y 72 caracteres.');
-      $hash = password_hash($p, PASSWORD_BCRYPT);
+      $hash = clave($d['pass'] ?? '');
       db()->exec('BEGIN IMMEDIATE');
       try {
         $h = null;
@@ -145,6 +187,35 @@ function corre(string $op, array $d): array {
       if (!$u || !$ok) { intento($ip, "$ip|$e"); falla('Correo o contraseña incorrectos.', 403); }
       abreSesion($u['id']);
       return estado($u['id']);
+    case 'olvide':
+      $e = mb_strtolower(texto($d, 'email', 160));
+      if (!filter_var($e, FILTER_VALIDATE_EMAIL)) falla('Revisa el correo.');
+      freno($ip, 40); freno("olvide|$e", 3); intento($ip, "olvide|$e");
+      $u = fila('SELECT id,nombre,email FROM usuarios WHERE email=?', [$e]);
+      respondeYa(['ok' => true]);
+      if ($u) {
+        $c = bin2hex(random_bytes(16));
+        q('DELETE FROM restablecer WHERE vence<?', [time()]);
+        q('INSERT INTO restablecer VALUES(?,?,?)', [sha($c), $u['id'], time() + 3600]);
+        correo($u['email'], 'Cambia tu contraseña de Sencillo', "Hola, {$u['nombre']}:\n\nAbre este enlace para poner una contraseña nueva. Sirve una vez y vence en una hora.\n\n" . SITIO . "/#r-$c\n\nSi no lo pediste, ignora este correo: tu contraseña sigue igual.\n");
+      }
+      exit;
+    case 'restablecer':
+      freno($ip, 40);
+      $c = sha(texto($d, 'codigo', 80));
+      $r = fila('SELECT usuario FROM restablecer WHERE codigo=? AND vence>?', [$c, time()]);
+      if (!$r) { intento($ip); falla('Este enlace ya se usó o venció. Pide uno nuevo.', 404); }
+      $hash = clave($d['pass'] ?? '');
+      db()->exec('BEGIN IMMEDIATE');
+      try {
+        if (!q('DELETE FROM restablecer WHERE codigo=?', [$c])->rowCount()) falla('Este enlace ya se usó o venció. Pide uno nuevo.', 404);
+        q('DELETE FROM restablecer WHERE usuario=?', [$r['usuario']]);
+        q('UPDATE usuarios SET pass=? WHERE id=?', [$hash, $r['usuario']]);
+        q('DELETE FROM sesiones WHERE usuario=?', [$r['usuario']]);
+        db()->exec('COMMIT');
+      } catch (Throwable $x) { db()->exec('ROLLBACK'); throw $x; }
+      abreSesion($r['usuario']);
+      return estado($r['usuario']);
     case 'salir':
       q('DELETE FROM sesiones WHERE token=?', [sha((string)($_COOKIE['sencillo'] ?? ''))]); cookie('', 1);
       return ['ok' => true];
