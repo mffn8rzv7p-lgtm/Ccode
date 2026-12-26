@@ -3,6 +3,7 @@
 Webapp para que hispanohablantes aprendan inglés desde cero (nivel A1). Es estática: sin servidor, sin base de datos y sin compilación.
 
 - **Probarla:** abre `web/index.html` en el navegador.
+- **En línea:** https://tranquil-darkorchid-woodcock-49.hostingersite.com (Hostinger, subdominio gratuito).
 - **Publicarla:** sube el contenido de `web/` a cualquier hosting (en Hostinger, a `public_html`). El micrófono exige HTTPS.
 
 ## Archivos
