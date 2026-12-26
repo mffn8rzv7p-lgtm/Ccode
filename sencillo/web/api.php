@@ -109,20 +109,28 @@ function loQueLlego(): string {
   $campos = [];
   if (preg_match('/^(.*?)&(?=(monto|importe|cantidad|amount|comercio|merchant)=)(.*)$/is', $p, $m)) { $p = $m[1]; parse_str($m[3], $campos); }
   $p = trim(rawurldecode(str_replace('+', ' ', $p)));
-  if ($p !== '') return $p;
+  // Si la dirección llegó cortada ("$"), manda lo que venga en el cuerpo.
+  if (preg_match('/\d/', $p)) return $p;
   $b = file_get_contents('php://input', false, null, 0, 20000); $j = json_decode($b, true);
   $campos += array_diff_key($_GET, ['op' => 1, 'clave' => 1, 'p' => 1]) + $_POST + (is_array($j) ? $j : []);
   unset($campos['clave']);
-  $r = ['', '', ''];
+  $r = ['', '', '']; $sueltos = [];
   foreach ($campos as $k => $v) {
     if (is_array($v)) $v = json_encode($v, JSON_UNESCAPED_UNICODE);
     if (!is_scalar($v) || trim((string)$v) === '') continue;
     $n = norma((string)$k);
     $i = preg_match('/^(monto|importe|cantidad|amount|valor|total|precio)$/', $n) ? 0 : (preg_match('/^(comercio|merchant|tienda|establecimiento|nombre|name|vendedor)$/', $n) ? 1 : 2);
-    if ($r[$i] === '') $r[$i] = trim((string)$v); elseif ($i !== 1) $r[2] = trim("$r[2] $v");
+    if ($i === 2) $sueltos[] = trim((string)$v); elseif ($r[$i] === '') $r[$i] = trim((string)$v);
+  }
+  // Campos sin nombre conocido: el importe es el que solo tiene moneda y cifras ("$ 12.500"), no "D1".
+  foreach ($sueltos as $x) {
+    if ($r[0] === '' && preg_match('/^(COP|USD|EUR|US\$|€|\$)?[\s\x{00A0}\x{202F}]*[\d.,\x{00A0}\x{202F} ]*\d[\d.,]*[\s\x{00A0}]*(COP|USD|EUR|US\$|€|\$)?$/u', $x)) $r[0] = $x;
+    elseif ($r[1] === '') $r[1] = $x;
+    else $r[2] = trim("$r[2] $x");
   }
   $t = trim("$r[0] $r[1]");
-  return $t !== '' ? $t : ($r[2] !== '' ? $r[2] : (is_array($j) || $_POST ? '' : trim((string)$b)));
+  if ($t === '' && !is_array($j) && !$_POST) $t = trim((string)$b);
+  return $t !== '' ? $t : $p;
 }
 function norma(string $s): string { return strtr(mb_strtolower(trim($s)), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n']); }
 function adivina(int $u, string $com): string {
@@ -341,7 +349,7 @@ function corre(string $op, array $d): array {
 try {
   // El atajo abre un enlace simple, con cualquier método. Lo que va después de &p= se lee completo, aunque el comercio tenga & o #.
   if (($_GET['op'] ?? '') === 'atajo' && isset($_GET['clave'])) {
-    echo json_encode(corre('atajo', ['clave' => $_GET['clave'], 'p' => loQueLlego()]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    echo json_encode(corre('atajo', ['clave' => is_string($_GET['clave']) && preg_match('/^[0-9a-f]{32}/', $_GET['clave'], $k) ? $k[0] : '', 'p' => loQueLlego()]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
   }
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') falla('Usa POST.', 405);
