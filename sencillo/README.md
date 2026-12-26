@@ -10,7 +10,7 @@ Control de gastos para el celular, con dos espacios: **Personal** (solo lo ve su
 
 ## Cuentas
 
-La primera cuenta se crea con un código inicial (`/#i-CODIGO`); en `api.php` solo está su sha256. Después se entra únicamente con la invitación de un hogar: sirve una vez y vence en 7 días.
+La primera cuenta se crea con un código inicial (`/#i-CODIGO`); en `api.php` solo está su sha256. Después se entra únicamente con una invitación, que sirve una vez y vence en 7 días: la de un hogar (la crea cualquiera de sus miembros) o la de una cuenta aparte (solo la crea la primera cuenta, en Ajustes).
 
 ## Contraseña olvidada
 

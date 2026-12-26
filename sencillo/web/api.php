@@ -62,6 +62,7 @@ function db(): PDO {
     if (!in_array('senal', array_column($d->query('PRAGMA table_info(usuarios)')->fetchAll(), 'name'), true)) $d->exec('ALTER TABLE usuarios ADD COLUMN senal TEXT');
     $d->exec('PRAGMA user_version=3; COMMIT');
   }
+  if ($d->query('PRAGMA user_version')->fetchColumn() < 4) $d->exec('CREATE TABLE IF NOT EXISTS invitaciones_app(codigo TEXT PRIMARY KEY, de INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL); PRAGMA user_version=4');
   return $d;
 }
 // Guarda solo lo último que mandó el iPhone, para que cada quien vea en Ajustes si el atajo llega y con qué.
@@ -168,11 +169,16 @@ function estado(int $id): array {
     $h['miembros'] = q('SELECT id,nombre FROM usuarios WHERE hogar=? ORDER BY id', [$u['hogar']])->fetchAll();
   }
   $g = q("SELECT id,usuario quien,CASE WHEN hogar IS NULL THEN 'p' ELSE 'h' END esp,monto,com,cat,fecha,t,via FROM gastos WHERE (usuario=? AND hogar IS NULL) OR hogar=?", [$id, $u['hogar'] ?? 0])->fetchAll();
-  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email']], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g];
+  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email'], 'dueno' => esDueno($u['id'])], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g];
 }
 function invitacion(string $c): ?array {
   return fila('SELECT i.*,h.nombre hogar_nombre,u.nombre de_nombre FROM invitaciones i JOIN hogares h ON h.id=i.hogar JOIN usuarios u ON u.id=i.de WHERE i.codigo=? AND i.vence>?', [sha($c), time()]);
 }
+// Invitación a usar Sencillo por separado, sin entrar a ningún hogar. Solo la crea la primera cuenta.
+function invitacionApp(string $c): ?array {
+  return fila('SELECT i.*,u.nombre de_nombre FROM invitaciones_app i JOIN usuarios u ON u.id=i.de WHERE i.codigo=? AND i.vence>?', [sha($c), time()]);
+}
+function esDueno(int $id): bool { return $id === (int)q('SELECT MIN(id) FROM usuarios')->fetchColumn(); }
 function esInicial(string $c): bool { return hash_equals(CODIGO_INICIAL, sha($c)) && !fila('SELECT 1 FROM usuarios LIMIT 1'); }
 function hogarDe(array $u): int { return $u['hogar'] ?? falla('Primero crea tu hogar.'); }
 // Un gasto se puede tocar si es personal de quien pregunta o de su hogar.
@@ -205,6 +211,7 @@ function corre(string $op, array $d): array {
       freno($ip, 40);
       $c = texto($d, 'codigo', 80);
       if (esInicial($c)) return ['inicial' => true];
+      if ($i = invitacionApp($c)) return ['de' => $i['de_nombre']];
       if (!$i = invitacion($c)) { intento($ip); falla('Esta invitación ya se usó o venció. Pide una nueva.', 404); }
       return ['hogar' => $i['hogar_nombre'], 'de' => $i['de_nombre']];
     case 'registrar':
@@ -216,14 +223,14 @@ function corre(string $op, array $d): array {
       db()->exec('BEGIN IMMEDIATE');
       try {
         $h = null;
-        if (!esInicial($c)) {
+        if (!esInicial($c) && !invitacionApp($c)) {
           if (!$i = invitacion($c)) falla('Esta invitación ya se usó o venció. Pide una nueva.', 404);
           $h = $i['hogar'];
         }
         if (fila('SELECT 1 FROM usuarios WHERE email=?', [$e])) falla('Ese correo ya tiene cuenta. Entra con tu contraseña y abre otra vez la invitación.');
         q('INSERT INTO usuarios(email,nombre,pass,hogar) VALUES(?,?,?,?)', [$e, $n, $hash, $h]);
         $id = (int)db()->lastInsertId();
-        q('DELETE FROM invitaciones WHERE codigo=?', [sha($c)]);
+        q('DELETE FROM invitaciones WHERE codigo=?', [sha($c)]); q('DELETE FROM invitaciones_app WHERE codigo=?', [sha($c)]);
         db()->exec('COMMIT');
       } catch (Throwable $x) { db()->exec('ROLLBACK'); if ($x instanceof Falla) intento($ip); throw $x; }
       abreSesion($id);
@@ -308,7 +315,14 @@ function corre(string $op, array $d): array {
       q('DELETE FROM invitaciones WHERE hogar=? OR vence<?', [$h, time()]);
       q('INSERT INTO invitaciones VALUES(?,?,?,?)', [sha($c), $h, $id, time() + 7 * 86400]);
       $extra = ['codigo' => $c]; break;
+    case 'invitarApp':
+      if (!esDueno($id)) falla('Solo quien administra Sencillo puede invitar a otras personas.', 403);
+      $c = bin2hex(random_bytes(16));
+      q('DELETE FROM invitaciones_app WHERE vence<?', [time()]);
+      q('INSERT INTO invitaciones_app VALUES(?,?,?)', [sha($c), $id, time() + 7 * 86400]);
+      $extra = ['codigo' => $c]; break;
     case 'unirse':
+      if (invitacionApp(texto($d, 'codigo', 80))) falla('Ya tienes cuenta. Ese enlace es para otra persona y sigue sirviendo.');
       if ($u['hogar']) falla('Ya haces parte de un hogar.');
       $c = texto($d, 'codigo', 80);
       if (!$i = invitacion($c)) falla('Esta invitación ya se usó o venció. Pide una nueva.', 404);
