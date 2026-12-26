@@ -1,0 +1,219 @@
+<?php
+// Servidor de Sencillo. Los datos viven en SQLite, fuera de la carpeta pública.
+declare(strict_types=1);
+const CODIGO_INICIAL = '8d25acdaacdad8f4c2c69e7be46d466fc67255c1f0f0885b5d97cf5848adf1b5'; // sha256 del código que crea la primera cuenta; deja de servir cuando hay una.
+const CATS = ['mercado','comer','transporte','hogar','servicios','salud','gustos','otros'];
+ini_set('display_errors', '0');
+date_default_timezone_set('America/Bogota');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+class Falla extends Exception {}
+function falla(string $m, int $c = 400): never { throw new Falla($m, $c); }
+function sha(string $s): string { return hash('sha256', $s); }
+
+function db(): PDO {
+  static $d = null;
+  if ($d) return $d;
+  $dir = getenv('SENCILLO_DATOS') ?: dirname(__DIR__) . '/sencillo-datos';
+  if (!is_dir($dir)) mkdir($dir, 0700, true);
+  $d = new PDO("sqlite:$dir/sencillo.sqlite", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_TIMEOUT => 8]);
+  @chmod("$dir/sencillo.sqlite", 0600);
+  $d->exec('PRAGMA foreign_keys=ON');
+  if (!$d->query('PRAGMA user_version')->fetchColumn()) $d->exec("
+    PRAGMA journal_mode=WAL;
+    CREATE TABLE IF NOT EXISTS hogares(id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, pres INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS usuarios(id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, nombre TEXT NOT NULL, pass TEXT NOT NULL, pres INTEGER NOT NULL DEFAULT 0, hogar INTEGER REFERENCES hogares(id), clave TEXT UNIQUE, clave_esp TEXT NOT NULL DEFAULT 'p');
+    CREATE TABLE IF NOT EXISTS gastos(id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(id), hogar INTEGER REFERENCES hogares(id), monto INTEGER NOT NULL, com TEXT NOT NULL, cat TEXT NOT NULL, fecha TEXT NOT NULL, t INTEGER NOT NULL, via TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS g_u ON gastos(usuario, fecha); CREATE INDEX IF NOT EXISTS g_h ON gastos(hogar, fecha);
+    CREATE TABLE IF NOT EXISTS sesiones(token TEXT PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS invitaciones(codigo TEXT PRIMARY KEY, hogar INTEGER NOT NULL REFERENCES hogares(id), de INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS intentos(quien TEXT NOT NULL, t INTEGER NOT NULL);
+    PRAGMA user_version=1;");
+  return $d;
+}
+function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
+function fila(string $sql, array $p = []): ?array { return q($sql, $p)->fetch() ?: null; }
+
+function freno(string $quien, int $max): void {
+  q('DELETE FROM intentos WHERE t<?', [time() - 900]);
+  if (q('SELECT COUNT(*) FROM intentos WHERE quien=?', [$quien])->fetchColumn() >= $max) falla('Demasiados intentos. Espera 15 minutos.', 429);
+}
+function intento(string ...$quien): void { foreach ($quien as $x) q('INSERT INTO intentos VALUES(?,?)', [$x, time()]); }
+
+function texto(array $d, string $k, int $max): string {
+  $v = $d[$k] ?? ''; if (!is_scalar($v)) falla('Dato no válido.');
+  $v = (string)$v; if (!mb_check_encoding($v, 'UTF-8')) falla('Dato no válido.');
+  return mb_substr(trim(preg_replace('/\p{C}+/u', ' ', $v)), 0, $max);
+}
+function entero(mixed $v): int { return is_int($v) && $v >= 0 && $v <= 9999999999 ? $v : falla('Monto no válido.'); }
+// Entiende "$ 12.500,00", "COP 12,500.00", "12500.5" y "12.500".
+function montoAtajo(mixed $v): int {
+  if (!is_scalar($v)) falla('Monto no válido.');
+  $s = preg_replace('/[^\d.,]/u', '', (string)$v);
+  $s = preg_replace('/[.,]\d{1,2}$/', '', $s);
+  $n = (int)preg_replace('/\D/', '', $s);
+  return $n > 0 && $n <= 9999999999 ? $n : falla('Monto no válido.');
+}
+function norma(string $s): string { return strtr(mb_strtolower(trim($s)), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n']); }
+function adivina(int $u, string $com): string {
+  foreach (q('SELECT com,cat FROM gastos WHERE usuario=? ORDER BY t DESC LIMIT 1000', [$u]) as $g) if (norma($g['com']) === norma($com)) return $g['cat'];
+  foreach (['mercado'=>'mercado|super|tienda|fruver|panader|carnicer','comer'=>'caf|restaur|almuerzo|comida|pizza|hamburg|desayuno|cena|domicilio|helad','transporte'=>'taxi|bus|metro|gasolin|parqueadero|peaje|transporte|pasaje','hogar'=>'arriendo|hogar|ferreter|aseo|mueble','servicios'=>'internet|energ|luz|agua|gas\b|celular|plan|suscrip','salud'=>'drogu|farmac|medic|gimnas|odont|salud','gustos'=>'cine|ropa|libr|bar\b|concierto|regalo|juego'] as $c => $r)
+    if (preg_match("/$r/", norma($com))) return $c;
+  return 'otros';
+}
+
+function cookie(string $v, int $vence): void {
+  $s = getenv('SENCILLO_DATOS') ? false : true; // sin HTTPS solo en pruebas locales
+  setcookie('sencillo', $v, ['expires' => $vence, 'path' => '/', 'secure' => $s, 'httponly' => true, 'samesite' => 'Lax']);
+}
+function abreSesion(int $u): void {
+  $t = bin2hex(random_bytes(32)); $v = time() + 180 * 86400;
+  q('DELETE FROM sesiones WHERE vence<?', [time()]);
+  q('INSERT INTO sesiones VALUES(?,?,?)', [sha($t), $u, $v]);
+  cookie($t, $v);
+}
+function yo(): array {
+  $t = $_COOKIE['sencillo'] ?? '';
+  return (is_string($t) && $t !== '' ? fila('SELECT u.* FROM sesiones s JOIN usuarios u ON u.id=s.usuario WHERE s.token=? AND s.vence>?', [sha($t), time()]) : null) ?? falla('Entra a tu cuenta.', 401);
+}
+function estado(int $id): array {
+  $u = fila('SELECT * FROM usuarios WHERE id=?', [$id]); $h = null;
+  if ($u['hogar']) {
+    $h = fila('SELECT id,nombre,pres FROM hogares WHERE id=?', [$u['hogar']]);
+    $h['miembros'] = q('SELECT id,nombre FROM usuarios WHERE hogar=? ORDER BY id', [$u['hogar']])->fetchAll();
+  }
+  $g = q("SELECT id,usuario quien,CASE WHEN hogar IS NULL THEN 'p' ELSE 'h' END esp,monto,com,cat,fecha,t,via FROM gastos WHERE (usuario=? AND hogar IS NULL) OR hogar=?", [$id, $u['hogar'] ?? 0])->fetchAll();
+  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre']], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'gastos' => $g];
+}
+function invitacion(string $c): ?array {
+  return fila('SELECT i.*,h.nombre hogar_nombre,u.nombre de_nombre FROM invitaciones i JOIN hogares h ON h.id=i.hogar JOIN usuarios u ON u.id=i.de WHERE i.codigo=? AND i.vence>?', [sha($c), time()]);
+}
+function esInicial(string $c): bool { return hash_equals(CODIGO_INICIAL, sha($c)) && !fila('SELECT 1 FROM usuarios LIMIT 1'); }
+function hogarDe(array $u): int { return $u['hogar'] ?? falla('Primero crea tu hogar.'); }
+// Un gasto se puede tocar si es personal de quien pregunta o de su hogar.
+function gasto(array $u, mixed $id): array {
+  $g = is_int($id) ? fila('SELECT * FROM gastos WHERE id=?', [$id]) : null;
+  if (!$g || !($g['hogar'] === null ? $g['usuario'] === $u['id'] : $g['hogar'] === $u['hogar'])) falla('Ese gasto ya no existe.', 404);
+  return $g;
+}
+
+function corre(string $op, array $d): array {
+  $ip = 'ip:' . ($_SERVER['REMOTE_ADDR'] ?? '');
+  switch ($op) {
+    case 'atajo':
+      freno($ip, 40);
+      $c = texto($d, 'clave', 80);
+      $u = $c === '' ? null : fila('SELECT * FROM usuarios WHERE clave=?', [sha($c)]);
+      if (!$u) { intento($ip); falla('Clave no válida.', 401); }
+      $com = texto($d, 'comercio', 60) ?: 'Pago con Apple Pay'; $m = montoAtajo($d['monto'] ?? ''); $cat = adivina($u['id'], $com);
+      q("INSERT INTO gastos(usuario,hogar,monto,com,cat,fecha,t,via) VALUES(?,?,?,?,?,?,?,'atajo')", [$u['id'], $u['clave_esp'] === 'h' ? $u['hogar'] : null, $m, $com, $cat, date('Y-m-d'), time() * 1000]);
+      return ['ok' => true, 'mensaje' => 'Anotado: $ ' . number_format($m, 0, ',', '.') . " en $com"];
+    case 'invitacion':
+      freno($ip, 40);
+      $c = texto($d, 'codigo', 80);
+      if (esInicial($c)) return ['inicial' => true];
+      if (!$i = invitacion($c)) { intento($ip); falla('Esta invitación ya se usó o venció. Pide una nueva.', 404); }
+      return ['hogar' => $i['hogar_nombre'], 'de' => $i['de_nombre']];
+    case 'registrar':
+      freno($ip, 40);
+      $c = texto($d, 'codigo', 80); $n = texto($d, 'nombre', 40); $e = mb_strtolower(texto($d, 'email', 160)); $p = $d['pass'] ?? '';
+      if ($n === '') falla('Escribe tu nombre.');
+      if (!filter_var($e, FILTER_VALIDATE_EMAIL)) falla('Revisa el correo.');
+      if (!is_string($p) || mb_strlen($p) < 10 || strlen($p) > 72) falla('La contraseña debe tener entre 10 y 72 caracteres.');
+      $hash = password_hash($p, PASSWORD_BCRYPT);
+      db()->exec('BEGIN IMMEDIATE');
+      try {
+        $h = null;
+        if (!esInicial($c)) {
+          if (!$i = invitacion($c)) falla('Esta invitación ya se usó o venció. Pide una nueva.', 404);
+          $h = $i['hogar'];
+        }
+        if (fila('SELECT 1 FROM usuarios WHERE email=?', [$e])) falla('Ese correo ya tiene cuenta. Entra con tu contraseña y abre otra vez la invitación.');
+        q('INSERT INTO usuarios(email,nombre,pass,hogar) VALUES(?,?,?,?)', [$e, $n, $hash, $h]);
+        $id = (int)db()->lastInsertId();
+        q('DELETE FROM invitaciones WHERE codigo=?', [sha($c)]);
+        db()->exec('COMMIT');
+      } catch (Throwable $x) { db()->exec('ROLLBACK'); if ($x instanceof Falla) intento($ip); throw $x; }
+      abreSesion($id);
+      return estado($id);
+    case 'entrar':
+      $e = mb_strtolower(texto($d, 'email', 160)); $p = $d['pass'] ?? '';
+      freno($ip, 40); freno("$ip|$e", 8);
+      $u = fila('SELECT * FROM usuarios WHERE email=?', [$e]);
+      $ok = password_verify(is_string($p) ? $p : '', $u['pass'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
+      if (!$u || !$ok) { intento($ip, "$ip|$e"); falla('Correo o contraseña incorrectos.', 403); }
+      abreSesion($u['id']);
+      return estado($u['id']);
+    case 'salir':
+      q('DELETE FROM sesiones WHERE token=?', [sha((string)($_COOKIE['sencillo'] ?? ''))]); cookie('', 1);
+      return ['ok' => true];
+  }
+  $u = yo(); $id = $u['id']; $esp = ($d['esp'] ?? 'p') === 'h' ? 'h' : 'p'; $extra = [];
+  switch ($op) {
+    case 'estado': break;
+    case 'guardar':
+      $m = entero($d['monto'] ?? null) ?: falla('Escribe el monto.');
+      $f = texto($d, 'fecha', 10); $x = DateTime::createFromFormat('!Y-m-d', $f);
+      if (!$x || $x->format('Y-m-d') !== $f || $f < '2000-01-01' || $f > date('Y-m-d', time() + 86400)) falla('Revisa la fecha.');
+      if (!in_array($d['cat'] ?? '', CATS, true)) falla('Elige una categoría.');
+      $h = null; $quien = $id;
+      if ($esp === 'h') {
+        $h = hogarDe($u); $quien = $d['quien'] ?? $id;
+        if (!is_int($quien) || !fila('SELECT 1 FROM usuarios WHERE id=? AND hogar=?', [$quien, $h])) falla('Elige quién pagó.');
+      }
+      $v = [$quien, $h, $m, texto($d, 'com', 60), $d['cat'], $f];
+      if (isset($d['id'])) {
+        $g = gasto($u, $d['id']);
+        if ($h === null && $g['usuario'] !== $id) falla('Solo quien pagó puede pasar este gasto a Personal.', 403);
+        q('UPDATE gastos SET usuario=?,hogar=?,monto=?,com=?,cat=?,fecha=? WHERE id=?', [...$v, $g['id']]);
+      } else q('INSERT INTO gastos(usuario,hogar,monto,com,cat,fecha,t,via) VALUES(?,?,?,?,?,?,?,?)', [...$v, (int)(microtime(true) * 1000), ($d['via'] ?? '') === 'atajo' ? 'atajo' : 'manual']);
+      break;
+    case 'borrar': q('DELETE FROM gastos WHERE id=?', [gasto($u, $d['id'] ?? null)['id']]); break;
+    case 'presupuesto':
+      $m = entero($d['monto'] ?? null);
+      if ($esp === 'h') q('UPDATE hogares SET pres=? WHERE id=?', [$m, hogarDe($u)]); else q('UPDATE usuarios SET pres=? WHERE id=?', [$m, $id]);
+      break;
+    case 'crearHogar':
+      db()->exec('BEGIN IMMEDIATE');
+      try {
+        if (fila('SELECT 1 FROM usuarios WHERE id=? AND hogar IS NOT NULL', [$id])) falla('Ya tienes un hogar.');
+        q('INSERT INTO hogares(nombre) VALUES(?)', [texto($d, 'nombre', 40) ?: 'Hogar']);
+        q('UPDATE usuarios SET hogar=? WHERE id=?', [(int)db()->lastInsertId(), $id]);
+        db()->exec('COMMIT');
+      } catch (Throwable $x) { db()->exec('ROLLBACK'); throw $x; }
+      break;
+    case 'invitar':
+      $h = hogarDe($u); $c = bin2hex(random_bytes(16));
+      q('DELETE FROM invitaciones WHERE hogar=? OR vence<?', [$h, time()]);
+      q('INSERT INTO invitaciones VALUES(?,?,?,?)', [sha($c), $h, $id, time() + 7 * 86400]);
+      $extra = ['codigo' => $c]; break;
+    case 'unirse':
+      if ($u['hogar']) falla('Ya haces parte de un hogar.');
+      $c = texto($d, 'codigo', 80);
+      if (!$i = invitacion($c)) falla('Esta invitación ya se usó o venció. Pide una nueva.', 404);
+      if (q('DELETE FROM invitaciones WHERE codigo=?', [sha($c)])->rowCount()) q('UPDATE usuarios SET hogar=? WHERE id=?', [$i['hogar'], $id]);
+      break;
+    case 'clave':
+      if ($esp === 'h') hogarDe($u);
+      $c = bin2hex(random_bytes(16)); q('UPDATE usuarios SET clave=?,clave_esp=? WHERE id=?', [sha($c), $esp, $id]);
+      $extra = ['nueva' => $c]; break;
+    case 'anularClave': q('UPDATE usuarios SET clave=NULL WHERE id=?', [$id]); break;
+    default: falla('Operación desconocida.', 404);
+  }
+  return estado($id) + $extra;
+}
+
+try {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') falla('Usa POST.', 405);
+  // Un formulario de otro sitio no puede mandar JSON sin permiso previo del navegador.
+  if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) falla('Usa JSON.', 415);
+  $b = file_get_contents('php://input', false, null, 0, 20000);
+  $d = json_decode($b, true);
+  if (!is_array($d)) falla('Datos no válidos.');
+  echo json_encode(corre((string)($_GET['op'] ?? ''), $d), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+} catch (Falla $e) {
+  http_response_code($e->getCode()); echo json_encode(['error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+  error_log('sencillo: ' . $e->getMessage()); http_response_code(500); echo '{"error":"Algo falló en el servidor. Intenta otra vez."}';
+}

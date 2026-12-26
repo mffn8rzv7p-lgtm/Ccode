@@ -1,18 +1,29 @@
 # Sencillo
 
-Control de gastos personales, pensado primero para el celular. Proyecto independiente. El nombre es provisional.
+Control de gastos para el celular, con dos espacios: **Personal** (solo lo ve su dueño) y **Hogar** (compartido, con quién pagó cada gasto). Proyecto independiente.
 
-**Estado: demostración.** Los datos son de ejemplo y se guardan solo en el navegador (`localStorage`). No hay cuentas ni servidor, y el pago con Apple Pay es una simulación.
+## Partes
 
-## Ver
+- `web/index.html`: toda la app.
+- `web/api.php`: servidor (PHP 8.1 o superior y SQLite). La base queda fuera de la carpeta pública, en `../sencillo-datos/`.
+- `web/.htaccess`: HTTPS obligatorio, cabeceras de seguridad y sin buscadores.
+
+## Cuentas
+
+La primera cuenta se crea con un código inicial (`/#i-CODIGO`); en `api.php` solo está su sha256. Después se entra únicamente con la invitación de un hogar: sirve una vez y vence en 7 días.
+
+## Atajo de iPhone
+
+`POST api.php?op=atajo` con JSON `{"clave","monto","comercio"}`. Cada persona crea y anula su clave en Ajustes.
+
+## Probar en el computador
 
 ```bash
-cd sencillo/web && python3 -m http.server 8000
+cd sencillo/web && SENCILLO_DATOS=/tmp/sencillo php -S localhost:8000
+# demostración sin servidor: http://localhost:8000/?demo
 ```
 
-## Qué sigue
+## Pendiente
 
-1. Base de datos propia con cuentas, donde cada persona solo ve sus gastos (registro cerrado al inicio).
-2. Clave personal por usuario, que se pueda anular, y una dirección que reciba los gastos del atajo.
-3. Atajo de iPhone con la automatización de Transacción (Apple Pay).
-4. Para abrirla al público: registro, guía de instalación y política de datos (Ley 1581).
+- Recuperar la contraseña por correo, salir de un hogar y borrar la cuenta.
+- Para abrirla al público: registro abierto, política de datos (Ley 1581) y hosting propio.
