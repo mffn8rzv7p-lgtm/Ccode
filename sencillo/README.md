@@ -14,7 +14,9 @@ La primera cuenta se crea con un código inicial (`/#i-CODIGO`); en `api.php` so
 
 ## Contraseña olvidada
 
-`olvide` envía por `mail()` un enlace `/#r-CODIGO` que sirve una vez y vence en una hora; al usarlo se cierran las demás sesiones. El enlace usa siempre la constante `SITIO` de `api.php`: hay que cambiarla si cambia el dominio.
+Cada persona crea en Ajustes un código de recuperación de un solo uso (se guarda solo su sha256). Con él cambia la contraseña y se cierran las demás sesiones.
+
+El envío por correo (`olvide`) está hecho pero apagado con `CORREO`: `hostingersite.com` prohíbe enviar correos. Para activarlo hace falta un dominio propio con correo, cambiar `SITIO` y volver a poner la opción en la pantalla de entrada.
 
 ## Copias de seguridad
 

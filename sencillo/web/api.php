@@ -3,6 +3,8 @@
 declare(strict_types=1);
 const CODIGO_INICIAL = '8d25acdaacdad8f4c2c69e7be46d466fc67255c1f0f0885b5d97cf5848adf1b5'; // sha256 del código que crea la primera cuenta; deja de servir cuando hay una.
 const SITIO = 'https://timeless-khaki-lyrebird-88.hostingersite.com'; // fija a propósito: el encabezado Host lo puede falsificar quien pide el correo.
+// hostingersite.com prohíbe enviar correos (SPF -all, DMARC reject). Con un dominio propio, cambiar a true.
+const CORREO = false;
 const CATS = ['mercado','comer','transporte','hogar','servicios','salud','gustos','otros'];
 const TIPOS = ['salario','negocio','venta','regalo','intereses','otros'];
 ini_set('display_errors', '0');
@@ -68,6 +70,11 @@ function db(): PDO {
     $d->exec('BEGIN IMMEDIATE');
     if (!in_array('base', array_column($d->query('PRAGMA table_info(usuarios)')->fetchAll(), 'name'), true)) $d->exec('ALTER TABLE usuarios ADD COLUMN base INTEGER');
     $d->exec('CREATE TABLE IF NOT EXISTS ingresos(id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(id), monto INTEGER NOT NULL, com TEXT NOT NULL, tipo TEXT NOT NULL, fecha TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS i_u ON ingresos(usuario, fecha); PRAGMA user_version=5; COMMIT');
+  }
+  if ($d->query('PRAGMA user_version')->fetchColumn() < 6) {
+    $d->exec('BEGIN IMMEDIATE');
+    if (!in_array('rescate', array_column($d->query('PRAGMA table_info(usuarios)')->fetchAll(), 'name'), true)) $d->exec('ALTER TABLE usuarios ADD COLUMN rescate TEXT');
+    $d->exec('PRAGMA user_version=6; COMMIT');
   }
   return $d;
 }
@@ -150,6 +157,7 @@ function clave(mixed $p): string {
   if (!is_string($p) || mb_strlen($p) < 10 || strlen($p) > 72) falla('La contraseña debe tener entre 10 y 72 caracteres.');
   return password_hash($p, PASSWORD_BCRYPT);
 }
+function rescate(string $c): string { return preg_replace('/[^A-Z0-9]/', '', strtoupper($c)); }
 function correo(string $a, string $asunto, string $texto): void {
   $de = 'no-responder@' . parse_url(SITIO, PHP_URL_HOST);
   $ok = mail($a, mb_encode_mimeheader($asunto, 'UTF-8'), chunk_split(base64_encode($texto)), ['From' => "Sencillo <$de>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => 'base64'], "-f$de");
@@ -183,7 +191,7 @@ function estado(int $id): array {
     $h['miembros'] = q('SELECT id,nombre FROM usuarios WHERE hogar=? ORDER BY id', [$u['hogar']])->fetchAll();
   }
   $g = q("SELECT id,usuario quien,CASE WHEN hogar IS NULL THEN 'p' ELSE 'h' END esp,monto,com,cat,fecha,t,via FROM gastos WHERE (usuario=? AND hogar IS NULL) OR hogar=?", [$id, $u['hogar'] ?? 0])->fetchAll();
-  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email'], 'dueno' => esDueno($u['id'])], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g,
+  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email'], 'dueno' => esDueno($u['id']), 'rescate' => $u['rescate'] !== null], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g,
     'base' => $u['base'], 'ingresos' => q('SELECT id,monto,com,tipo,fecha,t FROM ingresos WHERE usuario=?', [$id])->fetchAll()];
 }
 function invitacion(string $c): ?array {
@@ -264,6 +272,7 @@ function corre(string $op, array $d): array {
       abreSesion($u['id']);
       return estado($u['id']);
     case 'olvide':
+      if (!CORREO && !getenv('SENCILLO_CORREO')) falla('Usa tu código de recuperación.');
       $e = mb_strtolower(texto($d, 'email', 160));
       if (!filter_var($e, FILTER_VALIDATE_EMAIL)) falla('Revisa el correo.');
       freno($ip, 40); freno("olvide|$e", 3); intento($ip, "olvide|$e");
@@ -276,6 +285,21 @@ function corre(string $op, array $d): array {
         correo($u['email'], 'Cambia tu contraseña de Sencillo', "Hola, {$u['nombre']}:\n\nAbre este enlace para poner una contraseña nueva. Sirve una vez y vence en una hora.\n\n" . SITIO . "/#r-$c\n\nSi no lo pediste, ignora este correo: tu contraseña sigue igual.\n");
       }
       exit;
+    // Cambia la contraseña con el código que la persona guardó. Sirve una vez.
+    case 'rescatar':
+      $e = mb_strtolower(texto($d, 'email', 160)); $c = sha(rescate(texto($d, 'codigo', 80)));
+      freno($ip, 40); freno("rescate|$e", 8);
+      $u = fila('SELECT id FROM usuarios WHERE email=? AND rescate=?', [$e, $c]);
+      if (!$u) { intento($ip, "rescate|$e"); falla('El correo o el código no coinciden.', 403); }
+      $hash = clave($d['pass'] ?? '');
+      db()->exec('BEGIN IMMEDIATE');
+      try {
+        if (!q('UPDATE usuarios SET pass=?,rescate=NULL WHERE id=? AND rescate=?', [$hash, $u['id'], $c])->rowCount()) falla('Ese código ya se usó.', 403);
+        q('DELETE FROM sesiones WHERE usuario=?', [$u['id']]);
+        db()->exec('COMMIT');
+      } catch (Throwable $x) { db()->exec('ROLLBACK'); throw $x; }
+      abreSesion($u['id']);
+      return estado($u['id']);
     case 'restablecer':
       freno($ip, 40);
       $c = sha(texto($d, 'codigo', 80));
@@ -366,6 +390,11 @@ function corre(string $op, array $d): array {
       if ($esp === 'h') hogarDe($u);
       $c = bin2hex(random_bytes(16)); q('UPDATE usuarios SET clave=?,clave_esp=?,senal=NULL WHERE id=?', [sha($c), $esp, $id]);
       $extra = ['nueva' => $c]; break;
+    case 'crearRescate':
+      $a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $c = '';
+      for ($i = 0; $i < 16; $i++) $c .= $a[random_int(0, 31)];
+      q('UPDATE usuarios SET rescate=? WHERE id=?', [sha($c), $id]);
+      $extra = ['rescate' => implode('-', str_split($c, 4))]; break;
     case 'anularClave': q('UPDATE usuarios SET clave=NULL WHERE id=?', [$id]); break;
     default: falla('Operación desconocida.', 404);
   }
