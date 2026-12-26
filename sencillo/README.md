@@ -1,6 +1,6 @@
 # Sencillo
 
-Control de gastos para el celular, con dos espacios: **Personal** (solo lo ve su dueño) y **Hogar** (compartido, con quién pagó cada gasto). Proyecto independiente.
+Control de gastos para el celular, con dos espacios: **Personal** (solo lo ve su dueño) y **Hogar** (compartido, con quién pagó cada gasto). Aparte está **Ahorros**, privado: ingresos y total que se tiene. Total = base + ingresos − gastos que pagó la persona (personales y del hogar). Proyecto independiente.
 
 ## Partes
 

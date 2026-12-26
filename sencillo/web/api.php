@@ -4,6 +4,7 @@ declare(strict_types=1);
 const CODIGO_INICIAL = '8d25acdaacdad8f4c2c69e7be46d466fc67255c1f0f0885b5d97cf5848adf1b5'; // sha256 del código que crea la primera cuenta; deja de servir cuando hay una.
 const SITIO = 'https://timeless-khaki-lyrebird-88.hostingersite.com'; // fija a propósito: el encabezado Host lo puede falsificar quien pide el correo.
 const CATS = ['mercado','comer','transporte','hogar','servicios','salud','gustos','otros'];
+const TIPOS = ['salario','negocio','venta','regalo','intereses','otros'];
 ini_set('display_errors', '0');
 date_default_timezone_set('America/Bogota');
 header('Content-Type: application/json; charset=utf-8');
@@ -63,6 +64,11 @@ function db(): PDO {
     $d->exec('PRAGMA user_version=3; COMMIT');
   }
   if ($d->query('PRAGMA user_version')->fetchColumn() < 4) $d->exec('CREATE TABLE IF NOT EXISTS invitaciones_app(codigo TEXT PRIMARY KEY, de INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL); PRAGMA user_version=4');
+  if ($d->query('PRAGMA user_version')->fetchColumn() < 5) {
+    $d->exec('BEGIN IMMEDIATE');
+    if (!in_array('base', array_column($d->query('PRAGMA table_info(usuarios)')->fetchAll(), 'name'), true)) $d->exec('ALTER TABLE usuarios ADD COLUMN base INTEGER');
+    $d->exec('CREATE TABLE IF NOT EXISTS ingresos(id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(id), monto INTEGER NOT NULL, com TEXT NOT NULL, tipo TEXT NOT NULL, fecha TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS i_u ON ingresos(usuario, fecha); PRAGMA user_version=5; COMMIT');
+  }
   return $d;
 }
 // Guarda solo lo último que mandó el iPhone, para que cada quien vea en Ajustes si el atajo llega y con qué.
@@ -177,7 +183,8 @@ function estado(int $id): array {
     $h['miembros'] = q('SELECT id,nombre FROM usuarios WHERE hogar=? ORDER BY id', [$u['hogar']])->fetchAll();
   }
   $g = q("SELECT id,usuario quien,CASE WHEN hogar IS NULL THEN 'p' ELSE 'h' END esp,monto,com,cat,fecha,t,via FROM gastos WHERE (usuario=? AND hogar IS NULL) OR hogar=?", [$id, $u['hogar'] ?? 0])->fetchAll();
-  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email'], 'dueno' => esDueno($u['id'])], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g];
+  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email'], 'dueno' => esDueno($u['id'])], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g,
+    'base' => $u['base'], 'ingresos' => q('SELECT id,monto,com,tipo,fecha,t FROM ingresos WHERE usuario=?', [$id])->fetchAll()];
 }
 function invitacion(string $c): ?array {
   return fila('SELECT i.*,h.nombre hogar_nombre,u.nombre de_nombre FROM invitaciones i JOIN hogares h ON h.id=i.hogar JOIN usuarios u ON u.id=i.de WHERE i.codigo=? AND i.vence>?', [sha($c), time()]);
@@ -188,6 +195,11 @@ function invitacionApp(string $c): ?array {
 }
 function esDueno(int $id): bool { return $id === (int)q('SELECT MIN(id) FROM usuarios')->fetchColumn(); }
 function esInicial(string $c): bool { return hash_equals(CODIGO_INICIAL, sha($c)) && !fila('SELECT 1 FROM usuarios LIMIT 1'); }
+function fecha(array $d): string {
+  $f = texto($d, 'fecha', 10); $x = DateTime::createFromFormat('!Y-m-d', $f);
+  if (!$x || $x->format('Y-m-d') !== $f || $f < '2000-01-01' || $f > date('Y-m-d', time() + 86400)) falla('Revisa la fecha.');
+  return $f;
+}
 function hogarDe(array $u): int { return $u['hogar'] ?? falla('Primero crea tu hogar.'); }
 // Un gasto se puede tocar si es personal de quien pregunta o de su hogar.
 function gasto(array $u, mixed $id): array {
@@ -289,8 +301,7 @@ function corre(string $op, array $d): array {
     case 'estado': break;
     case 'guardar':
       $m = entero($d['monto'] ?? null) ?: falla('Escribe el monto.');
-      $f = texto($d, 'fecha', 10); $x = DateTime::createFromFormat('!Y-m-d', $f);
-      if (!$x || $x->format('Y-m-d') !== $f || $f < '2000-01-01' || $f > date('Y-m-d', time() + 86400)) falla('Revisa la fecha.');
+      $f = fecha($d);
       if (!in_array($d['cat'] ?? '', CATS, true)) falla('Elige una categoría.');
       $h = null; $quien = $id;
       if ($esp === 'h') {
@@ -305,6 +316,21 @@ function corre(string $op, array $d): array {
       } else q('INSERT INTO gastos(usuario,hogar,monto,com,cat,fecha,t,via) VALUES(?,?,?,?,?,?,?,?)', [...$v, (int)(microtime(true) * 1000), ($d['via'] ?? '') === 'atajo' ? 'atajo' : 'manual']);
       break;
     case 'borrar': q('DELETE FROM gastos WHERE id=?', [gasto($u, $d['id'] ?? null)['id']]); break;
+    case 'ingreso':
+      $m = entero($d['monto'] ?? null) ?: falla('Escribe el monto.');
+      if (!in_array($d['tipo'] ?? '', TIPOS, true)) falla('Elige de dónde viene.');
+      $v = [$m, texto($d, 'com', 60), $d['tipo'], fecha($d)];
+      if (isset($d['id'])) {
+        if (!is_int($d['id']) || !q('UPDATE ingresos SET monto=?,com=?,tipo=?,fecha=? WHERE id=? AND usuario=?', [...$v, $d['id'], $id])->rowCount()) falla('Ese ingreso ya no existe.', 404);
+      } else q('INSERT INTO ingresos(monto,com,tipo,fecha,usuario,t) VALUES(?,?,?,?,?,?)', [...$v, $id, (int)(microtime(true) * 1000)]);
+      break;
+    case 'borrarIngreso':
+      if (!is_int($d['id'] ?? null) || !q('DELETE FROM ingresos WHERE id=? AND usuario=?', [$d['id'], $id])->rowCount()) falla('Ese ingreso ya no existe.', 404);
+      break;
+    // Total = base + ingresos - gastos que pagó la persona. Fijarlo calcula la base, así todo cambio posterior lo mueve.
+    case 'total':
+      q('UPDATE usuarios SET base=? - (SELECT COALESCE(SUM(monto),0) FROM ingresos WHERE usuario=?) + (SELECT COALESCE(SUM(monto),0) FROM gastos WHERE usuario=?) WHERE id=?', [entero($d['monto'] ?? null), $id, $id, $id]);
+      break;
     case 'presupuesto':
       $m = entero($d['monto'] ?? null);
       if ($esp === 'h') q('UPDATE hogares SET pres=? WHERE id=?', [$m, hogarDe($u)]); else q('UPDATE usuarios SET pres=? WHERE id=?', [$m, $id]);
