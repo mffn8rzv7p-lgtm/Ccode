@@ -14,7 +14,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 h1,h2,.num{font-family:Gabarito,Figtree,system-ui,sans-serif;line-height:1.1;margin:0}
-h2{font-size:22px;font-weight:600}
+h2{font-size:22px;font-weight:600}h3{font-size:17px;margin:6px 0 0}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
@@ -118,9 +118,11 @@ dialog form{padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));displ
  <div class="stack" id="inv"><h2 style="margin-top:16px">Tu hogar</h2><p id="invt"></p><button class="sec" id="invitar">Crear enlace de invitación</button><div class="cod" id="enlace" hidden></div><button class="sec" id="cenlace" hidden>Copiar enlace</button></div>
  <h2 style="margin-top:16px">Datos y cuenta</h2><button class="sec" id="copiar">Copiar el mes para Excel</button><button class="sec" id="bajar">Descargar todo para Excel</button><button class="sec" id="cero">Borrar todo y empezar en cero</button><p id="micorreo" style="overflow-wrap:anywhere"></p><button class="sec" id="salir">Cerrar sesión</button><p class="soft" id="nota">En esta demostración los gastos se guardan solo en este navegador.</p></div>
  <div class="stack"><div class="pay" id="instala"><img src="icono-180.png" alt="" width="64" height="64" style="border-radius:15px"><h2>Ponla en tu pantalla de inicio</h2><ol><li>Abre esta página en Safari.</li><li>Toca Compartir (el cuadro con la flecha hacia arriba). Si no lo ves, está dentro del botón de los tres puntos.</li><li>Elige Agregar a inicio y toca Agregar.</li></ol><p>La primera vez que la abras desde el ícono tendrás que entrar a tu cuenta.</p></div><h2>Atajo para Apple Pay</h2><p class="soft">Se configura una vez en cada iPhone. El efectivo, las transferencias y la tarjeta física se anotan con el botón +.</p>
- <div class="stack" id="atajo"><p id="kt"></p><label>Los pagos entran a<select id="kesp"><option value="p">Personal</option><option value="h">Hogar</option></select></label><button class="main" id="kc"></button><button class="sec danger" id="ka">Anular mi clave</button>
- <div id="kn" class="stack" hidden><p><b>Copia tu clave ahora, no se vuelve a mostrar.</b> No la compartas: con ella se pueden anotar gastos a tu nombre.</p><div class="cod" id="kv"></div><button class="sec" id="kcop">Copiar clave</button></div></div>
- <ol><li>En la app Atajos, abre Automatización, toca + y elige Transacción (o Cartera, según tu iOS).</li><li>Marca tus tarjetas y Ejecutar inmediatamente. Crea una automatización en blanco.</li><li>Agrega la acción Obtener contenido de URL con esta dirección:<div class="cod" id="kurl"></div></li><li>Pon el método en POST y el cuerpo en JSON, con tres campos de texto: <b>clave</b> (tu clave), <b>monto</b> (Entrada del atajo, Importe) y <b>comercio</b> (Entrada del atajo, Comercio).</li><li>Haz una compra pequeña y revisa que aparezca aquí.</li></ol></div>
+ <div class="stack" id="atajo"><p id="kt"></p><label>Los pagos entran a<select id="kesp"><option value="p">Personal</option><option value="h">Hogar</option></select></label><button class="main" id="kc"></button><button class="sec danger" id="ka">Anular mi enlace</button>
+ <div id="kn" class="stack" hidden><p><b>Copia ahora lo que necesites: tu enlace no se vuelve a mostrar.</b> No lo compartas, porque con él se pueden anotar gastos a tu nombre.</p><button class="main" id="kdes">Copiar descripción para Atajos</button><button class="sec" id="kcop">Copiar solo mi enlace</button><div class="cod" id="kv"></div></div></div>
+ <h3>Que iOS 27 lo arme</h3><ol><li>Toca Copiar descripción para Atajos.</li><li>En la app Atajos, toca + y pega la descripción donde pide describir el atajo.</li><li>Revisa que se active con Cartera y que tenga Obtener contenido de URL.</li></ol><p class="soft">Necesita un iPhone con Apple Intelligence activado.</p>
+ <h3>A mano, con dos acciones</h3><ol><li>En Atajos, toca + y agrega la automatización de Cartera (Transacción), con cualquier tarjeta.</li><li>Agrega la acción Texto y pega tu enlace.</li><li>Agrega Obtener contenido de URL. En la dirección pon, seguidos: la variable Texto, la variable Importe, un espacio y la variable Comercio.</li></ol>
+ <p class="soft">En los dos casos, apaga Confirmar antes de ejecutar y activa Permitir ejecutar con el iPhone bloqueado. Luego haz una compra pequeña.</p></div>
 </section>
 <div class="demo" id="demo"><span>Los gastos que ves son de ejemplo.</span><button class="link" id="limpiar">Empezar con los míos</button></div>
 </main>
@@ -208,7 +210,7 @@ function pinta(){
  $('pt').textContent=esp==='h'?'Presupuesto del hogar':'Tu presupuesto personal';
  $('inv').hidden=esp!=='h'||!S.hogar;if(S.hogar)$('invt').textContent=`En ${S.hogar.nombre}: ${S.hogar.miembros.map(m=>m.nombre).join(' y ')}.`;
  $('micorreo').textContent=S.yo.email?`Tu correo es ${S.yo.email}. Ahí llega el enlace si olvidas la contraseña.`:'';
- $('kc').textContent=S.clave?'Cambiar mi clave':'Crear mi clave';$('ka').hidden=!S.clave;$('kt').textContent=S.clave?`Tienes una clave activa. Los pagos entran a ${S.clave==='h'?'Hogar':'Personal'}.`:'Todavía no tienes clave.';$('kesp').lastElementChild.disabled=!S.hogar;
+ $('kc').textContent=S.clave?'Crear un enlace nuevo':'Crear mi enlace';$('ka').hidden=!S.clave;$('kt').textContent=S.clave?`Tienes un enlace activo. Los pagos entran a ${S.clave==='h'?'Hogar':'Personal'}. Si creas otro, el anterior deja de servir.`:'Primero crea tu enlace personal.';$('kesp').lastElementChild.disabled=!S.hogar;
  if(falta){$('hero').hidden=true;return}
  const h=new Date(),act=mes===ym(h),L=delMes(mes),t=sum(L),q=PR-t,ap=S.hogar?sum(delMes(mes,'h').filter(g=>g.quien===S.yo.id)):0,d=loc(mes),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
  $('mes').textContent=d.toLocaleDateString('es-CO',{month:'long',year:'numeric'}).replace(' de ',' ');$('sig').disabled=act;
@@ -277,10 +279,10 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-ir]'),r=e.
 const copia=async t=>{try{await navigator.clipboard.writeText(t);toast('Copiado.')}catch{toast('No se pudo copiar. Mantén el dedo sobre el texto para copiarlo.')}};
 $('invitar').onclick=()=>hace('invitar',{},j=>{if(DEMO)return toast('En la versión real, aquí sale un enlace para tu pareja.');$('enlace').textContent=location.origin+location.pathname+'#i-'+j.codigo;$('enlace').hidden=$('cenlace').hidden=false;toast('Sirve una vez y vence en 7 días.')});
 $('cenlace').onclick=()=>copia($('enlace').textContent);
-$('kurl').textContent=DEMO?'La dirección aparece en la versión real':new URL('api.php?op=atajo',location.href).href;
-$('kc').onclick=()=>hace('clave',{esp:$('kesp').value},j=>{$('kv').textContent=j.nueva;$('kn').hidden=false});
+$('kdes').onclick=()=>copia(`Cuando pague con cualquier tarjeta de Cartera (automatización de Transacción), usa la acción "Obtener contenido de URL" con el método GET. La dirección es exactamente este texto, seguido del importe de la transacción, un espacio y el comercio de la transacción: ${$('kv').textContent} No muestres nada, no pidas confirmación y no agregues otras acciones.`);
+$('kc').onclick=()=>hace('clave',{esp:$('kesp').value},j=>{$('kv').textContent=location.origin+location.pathname+'api.php?op=atajo&clave='+j.nueva+'&p=';$('kn').hidden=false});
 $('kcop').onclick=()=>copia($('kv').textContent);
-$('ka').onclick=()=>hace('anularClave',{},()=>{$('kn').hidden=true;$('kv').textContent='';toast('Clave anulada. El atajo ya no puede anotar gastos.')});
+$('ka').onclick=()=>hace('anularClave',{},()=>{$('kn').hidden=true;$('kv').textContent='';toast('Enlace anulado. El atajo ya no puede anotar gastos.')});
 $('hf').onsubmit=e=>{e.preventDefault();hace('crearHogar',{nombre:$('hn').value.trim()},()=>{ir('ajustes');toast('Hogar creado. Ahora invita a tu pareja.')})};
 $('salir').onclick=async()=>{try{await pide('salir')}catch(e){return toast(e.message)}acceso()};
 let modo='entrar'; // entrar, nuevo, olvide o nueva (contraseña)

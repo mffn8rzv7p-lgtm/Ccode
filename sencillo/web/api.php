@@ -82,6 +82,15 @@ function montoAtajo(mixed $v): int {
   $n = (int)preg_replace('/\D/', '', $s);
   return $n > 0 && $n <= 9999999999 ? $n : falla('Monto no válido.');
 }
+// Separa "$ 12.500,00 Café Uno" en monto y comercio: el atajo solo pega las dos variables con un espacio.
+function pago(string $p): array {
+  $p = trim(preg_replace('/(?<=\d)[\x{00A0}\x{202F}](?=\d{3})/u', '', $p));
+  if (!preg_match('/^([^\d]*)([\d.,]+)(.*)$/us', $p, $m)) return ['', ''];
+  $com = trim($m[3]); $mon = $m[1];
+  if (preg_match('/^(COP|USD|EUR|US\$|€|\$)(\s+|$)(.*)$/us', $com, $x)) { $mon .= $x[1]; $com = $x[3]; }
+  if (preg_match('/USD|US\$|EUR|€/u', $mon, $x)) $com = trim("(en {$x[0]}, corregir) $com");
+  return [$m[2], $com];
+}
 function norma(string $s): string { return strtr(mb_strtolower(trim($s)), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n']); }
 function adivina(int $u, string $com): string {
   foreach (q('SELECT com,cat FROM gastos WHERE usuario=? ORDER BY t DESC LIMIT 1000', [$u]) as $g) if (norma($g['com']) === norma($com)) return $g['cat'];
@@ -149,7 +158,13 @@ function corre(string $op, array $d): array {
       $c = texto($d, 'clave', 80);
       $u = $c === '' ? null : fila('SELECT * FROM usuarios WHERE clave=?', [sha($c)]);
       if (!$u) { intento($ip); falla('Clave no válida.', 401); }
+      if (isset($d['p'])) {
+        [$d['monto'], $d['comercio']] = pago(is_string($d['p']) && mb_check_encoding($d['p'], 'UTF-8') ? $d['p'] : '');
+        if ($d['monto'] === '') return ['ok' => true, 'mensaje' => 'Tu enlace funciona. Falta que llegue el pago: haz una compra con Apple Pay.'];
+      }
       $com = texto($d, 'comercio', 60) ?: 'Pago con Apple Pay'; $m = montoAtajo($d['monto'] ?? ''); $cat = adivina($u['id'], $com);
+      // Si el iPhone repite el aviso, no se anota dos veces.
+      if (fila("SELECT 1 FROM gastos WHERE usuario=? AND via='atajo' AND monto=? AND com=? AND t>?", [$u['id'], $m, $com, (time() - 60) * 1000])) return ['ok' => true, 'mensaje' => 'Ese pago ya estaba anotado.'];
       q("INSERT INTO gastos(usuario,hogar,monto,com,cat,fecha,t,via) VALUES(?,?,?,?,?,?,?,'atajo')", [$u['id'], $u['clave_esp'] === 'h' ? $u['hogar'] : null, $m, $com, $cat, date('Y-m-d'), time() * 1000]);
       return ['ok' => true, 'mensaje' => 'Anotado: $ ' . number_format($m, 0, ',', '.') . " en $com"];
     case 'invitacion':
@@ -276,6 +291,12 @@ function corre(string $op, array $d): array {
 }
 
 try {
+  // El atajo abre un enlace simple. Lo que va después de &p= se lee completo, aunque el comercio tenga & o #.
+  if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['op'] ?? '') === 'atajo') {
+    $p = explode('&p=', $_SERVER['QUERY_STRING'] ?? '', 2)[1] ?? '';
+    echo json_encode(corre('atajo', ['clave' => $_GET['clave'] ?? '', 'p' => rawurldecode(str_replace('+', ' ', $p))]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    exit;
+  }
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') falla('Usa POST.', 405);
   // Un formulario de otro sitio no puede mandar JSON sin permiso previo del navegador.
   if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) falla('Usa JSON.', 415);

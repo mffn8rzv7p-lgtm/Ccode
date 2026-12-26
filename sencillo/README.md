@@ -25,7 +25,9 @@ Para restaurar: guardar aparte `sencillo.sqlite`, `sencillo.sqlite-wal` y `senci
 
 ## Atajo de iPhone
 
-`POST api.php?op=atajo` con JSON `{"clave","monto","comercio"}`. Cada persona crea y anula su clave en Ajustes.
+Cada persona crea en Ajustes su enlace, `api.php?op=atajo&clave=CLAVE&p=`, y el atajo le agrega al final el importe, un espacio y el comercio. Un pago igual repetido en menos de un minuto se ignora. También acepta `POST` con JSON `{"clave","monto","comercio"}`.
+
+Para compartir el atajo, el enlace personal va en una acción Texto con pregunta de importación; nunca debe quedar escrito en el atajo compartido.
 
 ## Probar en el computador
 
