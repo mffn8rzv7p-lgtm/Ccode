@@ -102,6 +102,27 @@ function pago(string $p): array {
   if ($com === '') $com = trim(preg_replace('/(COP|US\$|USD|EUR|€|\$)\s*$/u', '', trim($m[1])));
   return [$m[2], $com];
 }
+// Lo que mandó el atajo como texto "importe comercio", esté al final del enlace o en campos (cantidad, comercio) del enlace o del cuerpo.
+function loQueLlego(): string {
+  $p = explode('&p=', $_SERVER['QUERY_STRING'] ?? '', 2)[1] ?? '';
+  $campos = [];
+  if (preg_match('/^(.*?)&(?=(monto|importe|cantidad|amount|comercio|merchant)=)(.*)$/is', $p, $m)) { $p = $m[1]; parse_str($m[3], $campos); }
+  $p = trim(rawurldecode(str_replace('+', ' ', $p)));
+  if ($p !== '') return $p;
+  $b = file_get_contents('php://input', false, null, 0, 20000); $j = json_decode($b, true);
+  $campos += array_diff_key($_GET, ['op' => 1, 'clave' => 1, 'p' => 1]) + $_POST + (is_array($j) ? $j : []);
+  unset($campos['clave']);
+  $r = ['', '', ''];
+  foreach ($campos as $k => $v) {
+    if (is_array($v)) $v = json_encode($v, JSON_UNESCAPED_UNICODE);
+    if (!is_scalar($v) || trim((string)$v) === '') continue;
+    $n = norma((string)$k);
+    $i = preg_match('/^(monto|importe|cantidad|amount|valor|total|precio)$/', $n) ? 0 : (preg_match('/^(comercio|merchant|tienda|establecimiento|nombre|name|vendedor)$/', $n) ? 1 : 2);
+    if ($r[$i] === '') $r[$i] = trim((string)$v); elseif ($i !== 1) $r[2] = trim("$r[2] $v");
+  }
+  $t = trim("$r[0] $r[1]");
+  return $t !== '' ? $t : ($r[2] !== '' ? $r[2] : (is_array($j) || $_POST ? '' : trim((string)$b)));
+}
 function norma(string $s): string { return strtr(mb_strtolower(trim($s)), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n']); }
 function adivina(int $u, string $com): string {
   foreach (q('SELECT com,cat FROM gastos WHERE usuario=? ORDER BY t DESC LIMIT 1000', [$u]) as $g) if (norma($g['com']) === norma($com)) return $g['cat'];
@@ -306,8 +327,7 @@ function corre(string $op, array $d): array {
 try {
   // El atajo abre un enlace simple, con cualquier método. Lo que va después de &p= se lee completo, aunque el comercio tenga & o #.
   if (($_GET['op'] ?? '') === 'atajo' && isset($_GET['clave'])) {
-    $p = explode('&p=', $_SERVER['QUERY_STRING'] ?? '', 2)[1] ?? '';
-    echo json_encode(corre('atajo', ['clave' => $_GET['clave'] ?? '', 'p' => rawurldecode(str_replace('+', ' ', $p))]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    echo json_encode(corre('atajo', ['clave' => $_GET['clave'], 'p' => loQueLlego()]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
   }
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') falla('Usa POST.', 405);
