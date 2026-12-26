@@ -57,7 +57,16 @@ function db(): PDO {
     PRAGMA user_version=1;");
   copia($d, $dir);
   if ($d->query('PRAGMA user_version')->fetchColumn() < 2) $d->exec('CREATE TABLE IF NOT EXISTS restablecer(codigo TEXT PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(id), vence INTEGER NOT NULL); PRAGMA user_version=2');
+  if ($d->query('PRAGMA user_version')->fetchColumn() < 3) {
+    $d->exec('BEGIN IMMEDIATE');
+    if (!in_array('senal', array_column($d->query('PRAGMA table_info(usuarios)')->fetchAll(), 'name'), true)) $d->exec('ALTER TABLE usuarios ADD COLUMN senal TEXT');
+    $d->exec('PRAGMA user_version=3; COMMIT');
+  }
   return $d;
+}
+// Guarda solo lo último que mandó el iPhone, para que cada quien vea en Ajustes si el atajo llega y con qué.
+function senal(int $u, string $que, string $llego): void {
+  q('UPDATE usuarios SET senal=? WHERE id=?', [json_encode(['t' => time() * 1000, 'que' => $que, 'llego' => $llego], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), $u]);
 }
 function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
 function fila(string $sql, array $p = []): ?array { return q($sql, $p)->fetch() ?: null; }
@@ -89,6 +98,8 @@ function pago(string $p): array {
   $com = trim($m[3]); $mon = $m[1];
   if (preg_match('/^(COP|USD|EUR|US\$|€|\$)(\s+|$)(.*)$/us', $com, $x)) { $mon .= $x[1]; $com = $x[3]; }
   if (preg_match('/USD|US\$|EUR|€/u', $mon, $x)) $com = trim("(en {$x[0]}, corregir) $com");
+  // Por si las variables quedaron al revés: "Café Uno $ 12.500".
+  if ($com === '') $com = trim(preg_replace('/(COP|US\$|USD|EUR|€|\$)\s*$/u', '', trim($m[1])));
   return [$m[2], $com];
 }
 function norma(string $s): string { return strtr(mb_strtolower(trim($s)), ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n']); }
@@ -136,7 +147,7 @@ function estado(int $id): array {
     $h['miembros'] = q('SELECT id,nombre FROM usuarios WHERE hogar=? ORDER BY id', [$u['hogar']])->fetchAll();
   }
   $g = q("SELECT id,usuario quien,CASE WHEN hogar IS NULL THEN 'p' ELSE 'h' END esp,monto,com,cat,fecha,t,via FROM gastos WHERE (usuario=? AND hogar IS NULL) OR hogar=?", [$id, $u['hogar'] ?? 0])->fetchAll();
-  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email']], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'gastos' => $g];
+  return ['yo' => ['id' => $u['id'], 'nombre' => $u['nombre'], 'email' => $u['email']], 'pres' => $u['pres'], 'hogar' => $h, 'clave' => $u['clave'] ? $u['clave_esp'] : null, 'senal' => json_decode($u['senal'] ?? 'null'), 'gastos' => $g];
 }
 function invitacion(string $c): ?array {
   return fila('SELECT i.*,h.nombre hogar_nombre,u.nombre de_nombre FROM invitaciones i JOIN hogares h ON h.id=i.hogar JOIN usuarios u ON u.id=i.de WHERE i.codigo=? AND i.vence>?', [sha($c), time()]);
@@ -159,7 +170,9 @@ function corre(string $op, array $d): array {
       $u = $c === '' ? null : fila('SELECT * FROM usuarios WHERE clave=?', [sha($c)]);
       if (!$u) { intento($ip); falla('Clave no válida.', 401); }
       if (isset($d['p'])) {
-        [$d['monto'], $d['comercio']] = pago(is_string($d['p']) && mb_check_encoding($d['p'], 'UTF-8') ? $d['p'] : '');
+        $p = is_string($d['p']) && mb_check_encoding($d['p'], 'UTF-8') ? trim($d['p']) : '';
+        [$d['monto'], $d['comercio']] = pago($p);
+        senal($u['id'], $d['monto'] === '' ? 'sinmonto' : 'ok', mb_substr($p, 0, 120));
         if ($d['monto'] === '') return ['ok' => true, 'mensaje' => 'Tu enlace funciona. Falta que llegue el pago: haz una compra con Apple Pay.'];
       }
       $com = texto($d, 'comercio', 60) ?: 'Pago con Apple Pay'; $m = montoAtajo($d['monto'] ?? ''); $cat = adivina($u['id'], $com);
@@ -282,7 +295,7 @@ function corre(string $op, array $d): array {
       break;
     case 'clave':
       if ($esp === 'h') hogarDe($u);
-      $c = bin2hex(random_bytes(16)); q('UPDATE usuarios SET clave=?,clave_esp=? WHERE id=?', [sha($c), $esp, $id]);
+      $c = bin2hex(random_bytes(16)); q('UPDATE usuarios SET clave=?,clave_esp=?,senal=NULL WHERE id=?', [sha($c), $esp, $id]);
       $extra = ['nueva' => $c]; break;
     case 'anularClave': q('UPDATE usuarios SET clave=NULL WHERE id=?', [$id]); break;
     default: falla('Operación desconocida.', 404);
@@ -291,8 +304,8 @@ function corre(string $op, array $d): array {
 }
 
 try {
-  // El atajo abre un enlace simple. Lo que va después de &p= se lee completo, aunque el comercio tenga & o #.
-  if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['op'] ?? '') === 'atajo') {
+  // El atajo abre un enlace simple, con cualquier método. Lo que va después de &p= se lee completo, aunque el comercio tenga & o #.
+  if (($_GET['op'] ?? '') === 'atajo' && isset($_GET['clave'])) {
     $p = explode('&p=', $_SERVER['QUERY_STRING'] ?? '', 2)[1] ?? '';
     echo json_encode(corre('atajo', ['clave' => $_GET['clave'] ?? '', 'p' => rawurldecode(str_replace('+', ' ', $p))]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
