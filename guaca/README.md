@@ -15,6 +15,7 @@ Webapp para que hispanohablantes aprendan inglés desde cero (nivel A1). Es est�
 | `web/js/app.js` | Pantallas, lecciones y minijuegos |
 | `web/js/arte.js` | La guacamaya y las ciudades (SVG) |
 | `web/js/dibujos.js` | Dibujos de vocabulario, generados con `scripts/dibujos.py` |
+| `web/img/icono.svg` | Icono de la app; los PNG salen de `node scripts/iconos.js` |
 
 El progreso se guarda en el navegador de cada persona (`localStorage`, clave `guaca.v1`): no pasa de un dispositivo a otro.
 Publicada como artifact de Claude, además guarda una copia privada por usuario.
