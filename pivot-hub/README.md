@@ -10,6 +10,7 @@ Solo entran correos **@pivotagencia.com** (también se verifica en la base de da
 | **Auditoría** | Escribes una cuenta de Instagram y genera una auditoría con datos públicos y una propuesta estratégica de 90 días, en PDF. |
 | **Cotizador** | Del brief al precio ideal (piso, mercado y valor, 3 paquetes) que el equipo aprueba, y a la carta PIV-AAAA-NNN en PDF con su mensaje de WhatsApp. |
 | **Briefs** | El Brief de marca de Pivot (versión mejorada: 6 bloques, 26 preguntas) se envía al cliente con un enlace (`/brief/?t=…`) que llena desde el celular, sin cuenta y con guardado automático; o lo llena el equipo. La IA lo pule en un brief interno con preguntas pendientes y riesgos. Desde ahí se cotiza, se crea el moodboard o la parrilla. |
+| **Plan 2027** | El año completo de un cliente en 4 etapas: estrategia, calendario de 12 meses (con festivos y fechas comerciales de Colombia calculados en código), parrillas y guiones. El equipo aprueba la estrategia y el calendario antes de seguir. Cada mes pasa a Parrillas con un clic y los guiones aprobados se envían a su publicación. |
 | **Parrillas** | La parrilla del mes en un calendario: una card por publicación, se arrastra entre días, se edita en un panel, avanza de idea a publicada y se puede llenar con IA. Reemplaza el Excel. |
 | **Moodboards** | Tablero con módulos fijos (concepto, palabras clave, colores, tipografías, estilos gráficos, imágenes). Imágenes por arrastre, desde el computador o buscando fotos gratis en Pixabay o Pexels, y un botón mágico que lo llena con IA (incluidas imágenes generadas con Cloudflare). |
 
@@ -33,6 +34,8 @@ Se usa **el proyecto de Supabase que ya tiene Bong**. Todo lo nuevo lleva el pre
 
 En Supabase → **SQL Editor**, pega todo `supabase/instalar.sql` y presiona **Run** una vez.
 Si ya llevan cotizaciones este año, al final del bloque del cotizador está cómo fijar el último número usado.
+
+**Si Bong v2 ya estaba instalado**, no vuelvas a correr `instalar.sql`. Para agregar Plan 2027 pega solo `supabase/migrations/20261230000000_planes.sql`, vuelve a desplegar `hub-ia` (`supabase functions deploy hub-ia`) y después sube el paquete web nuevo, en ese orden.
 
 ### 2. Claves y funciones del servidor
 
@@ -94,12 +97,12 @@ El código del Gestor es la versión compilada 1.4.1 de Bong (`web/gestor/`), co
 | `web/index.html`, `web/sw.js` | Inicio estilo iPad, pantalla de entrada y service worker compartido |
 | `web/assets/` | Estilos, íconos, logo y utilidades compartidas |
 | `web/gestor/` | El Bong de siempre (compilado) |
-| `web/auditoria/`, `web/cotizador/`, `web/briefs/`, `web/parrillas/`, `web/moodboards/` | Cada app, con su `demo.json` ficticio |
+| `web/auditoria/`, `web/cotizador/`, `web/briefs/`, `web/planes/`, `web/parrillas/`, `web/moodboards/` | Cada app, con su `demo.json` ficticio |
 | `supabase/instalar.sql` | Todas las migraciones en un solo archivo |
 | `web/brief/` | Página pública donde el cliente llena el brief (marca Pivot, sin cuenta) |
 | `despliegue/`, `scripts/empaquetar-hostinger.sh`, `entregas/` | Configuración de producción y el .zip para Hostinger |
 | `supabase/migrations/` | Tablas, reglas de acceso y almacenamiento, por app |
 | `supabase/functions/hub-informe/` | Auditoría: Meta, métricas en código y Claude |
 | `supabase/functions/hub-cotizacion/` | Cotizador: piso y redondeo en código, precio y carta con Claude |
-| `supabase/functions/hub-ia/` | Briefs, parrillas y moodboards (incluye imágenes) |
+| `supabase/functions/hub-ia/` | Briefs, plan anual, parrillas y moodboards (incluye imágenes) |
 | `supabase/functions/_shared/` | Llamada a Claude y verificación de acceso |

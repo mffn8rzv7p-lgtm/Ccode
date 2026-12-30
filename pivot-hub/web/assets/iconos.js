@@ -8,6 +8,7 @@ const defs = `<defs>
   <linearGradient id="g-auditoria" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0582A"/><stop offset="1" stop-color="#C42F10"/></linearGradient>
   <linearGradient id="g-parrillas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E8C72"/><stop offset="1" stop-color="#1B5E4C"/></linearGradient>
   <linearGradient id="g-briefs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7C24F"/><stop offset="1" stop-color="#E9A21F"/></linearGradient>
+  <linearGradient id="g-planes" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D5A98"/><stop offset="1" stop-color="#22355F"/></linearGradient>
 </defs>`;
 
 const ICONOS = {
@@ -55,6 +56,14 @@ const ICONOS = {
     <rect x="52" y="49" width="30" height="32" rx="5" fill="#F2B33D" transform="rotate(-4 67 65)"/>
     <rect x="19" y="62" width="30" height="20" rx="5" fill="#B9D4C7" transform="rotate(4 34 72)"/>
     <circle cx="33" cy="24" r="4.5" fill="#121010"/>`),
+
+  // Plan 2027: escalera de etapas que llega a la bandera
+  planes: fondo("url(#g-planes)", `
+    <rect x="17" y="63" width="15" height="19" rx="4" fill="#F5F0E8" opacity=".45"/>
+    <rect x="35" y="52" width="15" height="30" rx="4" fill="#F5F0E8" opacity=".7"/>
+    <rect x="53" y="41" width="15" height="41" rx="4" fill="#F5F0E8"/>
+    <rect x="71" y="18" width="4.5" height="64" rx="2.25" fill="#F5F0E8"/>
+    <path d="M73 19H50l6 8-6 8h23z" fill="#E63915"/>`),
 
   // Parrillas: calendario con publicaciones marcadas
   parrillas: fondo("url(#g-parrillas)", `

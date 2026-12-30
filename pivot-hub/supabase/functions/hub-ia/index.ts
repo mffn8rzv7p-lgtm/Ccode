@@ -1,13 +1,17 @@
-// Función "hub-ia": IA de Briefs, Parrillas y Moodboards.
+// Función "hub-ia": IA de Briefs, Planes, Parrillas y Moodboards.
 //   POST { accion: "brief_mejorar", brief_id }
 //   POST { accion: "parrilla_generar", parrilla_id, frecuencia: { instagram: 3, ... }, reemplazar?: boolean }
 //   POST { accion: "moodboard_autofill", moodboard_id, descripcion? }
 //   POST { accion: "moodboard_imagen", moodboard_id, prompt }  → { ruta } (la página la agrega al moodboard)
 //   POST { accion: "fotos_buscar", consulta, pagina? }          → { fotos, hay_mas }   (Pixabay o Pexels)
 //   POST { accion: "fotos_agregar", moodboard_id, url }         → { ruta }             (copia la foto del banco)
+//   POST { accion: "plan_estrategia", plan_id }
+//   POST { accion: "plan_calendario", plan_id, fechas: [{ fecha, nombre }] }
+//   POST { accion: "plan_guiones", plan_id, parrilla_id }       → { creados, faltan }  (por tandas)
 import { clienteDelEquipo, responder } from "../_shared/http.ts";
 import { ErrorGeneracion, generar } from "../_shared/claude.ts";
 import { buscarFotos, descargarFoto, fotosConfiguradas, generarImagen, imagenesConfiguradas } from "./imagenes.ts";
+import { planCalendario, planEstrategia, planGuiones } from "./plan.ts";
 import {
   ESQUEMA_BRIEF,
   ESQUEMA_MOODBOARD,
@@ -22,6 +26,8 @@ type Cuerpo = {
   accion?: string;
   brief_id?: string;
   parrilla_id?: string;
+  plan_id?: string;
+  fechas?: unknown;
   moodboard_id?: string;
   frecuencia?: Record<string, number>;
   reemplazar?: boolean;
@@ -58,6 +64,11 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return responder(req, { ok: true });
     }
+
+    // ---------- Plan anual ----------
+    if (c.accion === "plan_estrategia") return responder(req, await planEstrategia(db, c.plan_id));
+    if (c.accion === "plan_calendario") return responder(req, await planCalendario(db, c.plan_id, c.fechas));
+    if (c.accion === "plan_guiones") return responder(req, await planGuiones(db, c.plan_id, c.parrilla_id));
 
     // ---------- Parrilla ----------
     if (c.accion === "parrilla_generar") {

@@ -37,11 +37,13 @@ async function datosDemo() {
   if (!demoCache) demoCache = await demo();
   return demoCache;
 }
+// Parrillas creadas desde Plan 2027 en la demostración (viven en esta pestaña).
+const parrillasDelPlanDemo = () => Object.values(JSON.parse(sessionStorage.getItem("demo-plan-parrillas") ?? "{}"));
 
 async function listar() {
   if (MODO_DEMO) {
     const d = await datosDemo();
-    return [{ ...d.parrilla, total: d.publicaciones.length }];
+    return [d, ...parrillasDelPlanDemo()].map((x) => ({ ...x.parrilla, total: x.publicaciones.length }));
   }
   const { data, error } = await sb.from("hub_parrillas").select("id, cliente, mes, redes, hub_publicaciones(count)").order("mes", { ascending: false }).limit(60);
   if (error) throw error;
@@ -50,7 +52,7 @@ async function listar() {
 
 async function leer(id) {
   if (MODO_DEMO) {
-    const d = await datosDemo();
+    const d = parrillasDelPlanDemo().find((x) => x.parrilla.id === id) ?? await datosDemo();
     return { parrilla: d.parrilla, publicaciones: d.publicaciones };
   }
   const [p, pubs] = await Promise.all([
@@ -452,7 +454,8 @@ async function vistaParrilla(id) {
 
   pagina(
     el("div", { class: "parrilla-cabeza no-print" },
-      el("a", { href: "#/", class: "boton boton--texto", style: { paddingLeft: 0 } }, "← Parrillas")),
+      el("a", { href: "#/", class: "boton boton--texto", style: { paddingLeft: 0 } }, "← Parrillas"),
+      parrilla.plan_id ? el("a", { href: `../planes/#/plan/${parrilla.plan_id}/parrillas`, class: "boton boton--texto" }, "Ver plan del año") : null),
     el("div", { class: "parrilla-cabeza" },
       el("div", {},
         el("p", { class: "etiqueta", style: { margin: 0 } }, parrilla.cliente),

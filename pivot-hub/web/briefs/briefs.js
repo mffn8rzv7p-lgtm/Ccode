@@ -352,6 +352,7 @@ async function vistaBrief(id) {
         el("div", { class: "informe__acciones", style: { margin: 0 } },
           el("a", { class: "boton", href: crear("cotizador/#/nueva") }, "Cotizar"),
           el("a", { class: "boton", href: crear("moodboards/#/nuevo") }, "Crear moodboard"),
+          el("a", { class: "boton", href: crear("planes/#/nuevo") }, "Crear plan del año"),
           el("a", { class: "boton", href: crear("parrillas/#/nueva") }, "Crear parrilla"),
         ),
       ),

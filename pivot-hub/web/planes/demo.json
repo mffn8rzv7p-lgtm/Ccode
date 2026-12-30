@@ -1,0 +1,451 @@
+{
+ "plan": {
+  "id": "demo",
+  "cliente": "Café Ejemplo",
+  "anio": 2027,
+  "brief_id": "demo",
+  "redes": [
+   "instagram",
+   "tiktok"
+  ],
+  "contexto": {
+   "objetivo": "Vender más kits y café en grano en la tienda online",
+   "oferta": "Kits de regalo y café en grano",
+   "publico": "",
+   "notas": "Diciembre es el mejor mes. Quieren vender también el resto del año."
+  },
+  "estrategia": {
+   "objetivo": {
+    "venta": "Vender café en grano y kits de regalo en la tienda online durante todo el año, no solo en diciembre.",
+    "indicadores": [
+     "Ventas online por mes (definir meta con el cliente)",
+     "Mensajes de WhatsApp preguntando por kits",
+     "Clics a la tienda desde la pauta",
+     "Clientes que vuelven a comprar"
+    ]
+   },
+   "publico": {
+    "quien": "Adultos de 28 a 50 años en Medellín que toman café a diario y buscan regalos con significado para familia, amigos y clientes.",
+    "insight": "Regalar café se siente fácil pero impersonal; lo que lo vuelve especial es saber de dónde viene.",
+    "objeciones": [
+     "No sé si le va a gustar ese café",
+     "Me parece costoso frente al del supermercado",
+     "No tengo molino ni cafetera especial",
+     "No sé si llega a tiempo"
+    ]
+   },
+   "oferta": {
+    "promesa": "Un café de origen que se entiende, se disfruta y se regala con orgullo.",
+    "foco": [
+     "Kit de regalo",
+     "Café en grano para la casa"
+    ],
+    "razones": [
+     "Tostado propio en el local",
+     "Relación directa con el caficultor",
+     "Sello de café de especialidad"
+    ]
+   },
+   "mensaje": {
+    "principal": "Regala una historia que se puede tomar.",
+    "tono": "Cálido, cercano y orgulloso del origen."
+   },
+   "pilares": [
+    {
+     "nombre": "Del grano a la taza",
+     "para_que": "Generar confianza: mostrar de dónde viene el café y quién lo hace.",
+     "peso": 30,
+     "ideas": [
+      "Un día en la finca con don Arturo",
+      "Así suena el primer crack del tostado",
+      "Qué cambia de una cosecha a otra",
+      "Del saco a la bolsa en 60 segundos"
+     ]
+    },
+    {
+     "nombre": "Regalos con historia",
+     "para_que": "Vender: poner el kit como la respuesta a cada ocasión de regalo.",
+     "peso": 30,
+     "ideas": [
+      "Qué trae el kit, pieza por pieza",
+      "Tres personas a las que les regalarías este café",
+      "La nota que acompaña cada kit",
+      "Cómo se empaca un pedido"
+     ]
+    },
+    {
+     "nombre": "Aprende a tomar café",
+     "para_que": "Responder objeciones: quitar el miedo a comprar café en grano.",
+     "peso": 25,
+     "ideas": [
+      "Buen café sin equipo costoso",
+      "Cuánta agua lleva tu taza",
+      "Qué molienda pedir según tu cafetera",
+      "Tres errores que amargan el café"
+     ]
+    },
+    {
+     "nombre": "Comunidad",
+     "para_que": "Atraer y retener: que los clientes sean los protagonistas.",
+     "peso": 15,
+     "ideas": [
+      "La mesa de siempre: clientes del local",
+      "Tu ritual de la mañana",
+      "Pregúntale al barista",
+      "Encuesta: ¿con o sin azúcar?"
+     ]
+    }
+   ],
+   "pendientes": [
+    "¿Cuál es la meta de ventas online del año?",
+    "¿Cuál es el precio y el contenido exacto del kit?",
+    "¿Aceptan pedidos corporativos?"
+   ]
+  },
+  "calendario": null
+ },
+ "ejemplo": {
+  "calendario": {
+   "meses": [
+    {
+     "mes": 1,
+     "tema": "Volver a la rutina",
+     "objetivo": "Que quienes compraron en diciembre vuelvan a comprar para su casa.",
+     "campana": "El café de todos los días",
+     "mensaje": "Tu mañana empieza en una finca.",
+     "intensidad": "base",
+     "fechas": [],
+     "pilares": [
+      "Aprende a tomar café",
+      "Del grano a la taza"
+     ]
+    },
+    {
+     "mes": 2,
+     "tema": "Regalos pequeños",
+     "objetivo": "Mover el kit para parejas y amigos.",
+     "campana": "Un café para dos",
+     "mensaje": "Hay planes que caben en una taza.",
+     "intensidad": "impulso",
+     "fechas": [
+      "2027-02-14"
+     ],
+     "pilares": [
+      "Regalos con historia",
+      "Comunidad"
+     ]
+    },
+    {
+     "mes": 3,
+     "tema": "Mujeres del café",
+     "objetivo": "Ganar confianza contando quién trabaja el café.",
+     "campana": "Las manos detrás",
+     "mensaje": "Este café tiene nombre propio.",
+     "intensidad": "base",
+     "fechas": [
+      "2027-03-08"
+     ],
+     "pilares": [
+      "Del grano a la taza",
+      "Comunidad"
+     ]
+    },
+    {
+     "mes": 4,
+     "tema": "Aprende en casa",
+     "objetivo": "Quitar el miedo a comprar café en grano.",
+     "campana": "Escuela de café",
+     "mensaje": "No necesitas ser barista.",
+     "intensidad": "base",
+     "fechas": [],
+     "pilares": [
+      "Aprende a tomar café",
+      "Del grano a la taza"
+     ]
+    },
+    {
+     "mes": 5,
+     "tema": "Mamá y su café",
+     "objetivo": "Vender kits para el Día de la Madre.",
+     "campana": "Regálale su momento",
+     "mensaje": "Un regalo que le dura todo el mes.",
+     "intensidad": "pico",
+     "fechas": [
+      "2027-05-09"
+     ],
+     "pilares": [
+      "Regalos con historia",
+      "Del grano a la taza"
+     ]
+    },
+    {
+     "mes": 6,
+     "tema": "Papá cafetero",
+     "objetivo": "Repetir la venta de kits con papá.",
+     "campana": "El café de papá",
+     "mensaje": "Como el que él se toma, pero de la finca.",
+     "intensidad": "impulso",
+     "fechas": [
+      "2027-06-20"
+     ],
+     "pilares": [
+      "Regalos con historia",
+      "Aprende a tomar café"
+     ]
+    },
+    {
+     "mes": 7,
+     "tema": "Orgullo de origen",
+     "objetivo": "Fortalecer la marca con la historia del café colombiano.",
+     "campana": "Hecho aquí",
+     "mensaje": "Se siembra aquí, se tuesta aquí.",
+     "intensidad": "base",
+     "fechas": [
+      "2027-07-20"
+     ],
+     "pilares": [
+      "Del grano a la taza",
+      "Comunidad"
+     ]
+    },
+    {
+     "mes": 8,
+     "tema": "Visita al local",
+     "objetivo": "Llevar gente al local y sumar seguidores que compran.",
+     "campana": "La mesa de siempre",
+     "mensaje": "Ven por el café, quédate por la charla.",
+     "intensidad": "base",
+     "fechas": [],
+     "pilares": [
+      "Comunidad",
+      "Aprende a tomar café"
+     ]
+    },
+    {
+     "mes": 9,
+     "tema": "Amor y Amistad",
+     "objetivo": "Vender kits como detalle de amigo secreto.",
+     "campana": "Amigo secreto con sabor",
+     "mensaje": "El detalle que sí se van a tomar.",
+     "intensidad": "pico",
+     "fechas": [
+      "2027-09-18"
+     ],
+     "pilares": [
+      "Regalos con historia",
+      "Comunidad"
+     ]
+    },
+    {
+     "mes": 10,
+     "tema": "Nueva cosecha",
+     "objetivo": "Preparar la temporada: contar qué viene.",
+     "campana": "Vuelve don Arturo",
+     "mensaje": "La cosecha ya empezó.",
+     "intensidad": "impulso",
+     "fechas": [],
+     "pilares": [
+      "Del grano a la taza",
+      "Aprende a tomar café"
+     ]
+    },
+    {
+     "mes": 11,
+     "tema": "Pedidos a tiempo",
+     "objetivo": "Adelantar las compras de diciembre.",
+     "campana": "Lista de regalos resuelta",
+     "mensaje": "Resuelve tus regalos antes de la carrera.",
+     "intensidad": "pico",
+     "fechas": [
+      "2027-11-26"
+     ],
+     "pilares": [
+      "Regalos con historia",
+      "Aprende a tomar café"
+     ]
+    },
+    {
+     "mes": 12,
+     "tema": "El regalo del año",
+     "objetivo": "Vender kits de regalo en la tienda online.",
+     "campana": "Regalos con historia",
+     "mensaje": "Regala una historia que se puede tomar.",
+     "intensidad": "pico",
+     "fechas": [
+      "2027-12-07",
+      "2027-12-24"
+     ],
+     "pilares": [
+      "Regalos con historia",
+      "Del grano a la taza"
+     ]
+    }
+   ]
+  },
+  "publicaciones": [
+   {
+    "titulo": "Un día en la finca con don Arturo",
+    "pilar": "Del grano a la taza",
+    "formato": "Reel",
+    "copy": "Antes de tu taza hay una madrugada en la finca. Así empieza el día de don Arturo.",
+    "idea_visual": "Finca al amanecer, luz natural, manos y grano.",
+    "guion": {
+     "duracion_seg": 35,
+     "gancho": "A esta hora tú duermes y tu café ya está trabajando.",
+     "escenas": [
+      {
+       "plano": "Finca a oscuras, linterna que se acerca a cámara.",
+       "dice": "A esta hora tú duermes y tu café ya está trabajando.",
+       "texto_pantalla": "4:50 a. m."
+      },
+      {
+       "plano": "Manos recogiendo cereza roja, plano cerrado.",
+       "dice": "Don Arturo escoge una por una. Solo la que está roja.",
+       "texto_pantalla": "Solo la cereza madura"
+      },
+      {
+       "plano": "Don Arturo mira a cámara con el canasto.",
+       "dice": "Si va verde, se siente en la taza.",
+       "texto_pantalla": "La verde amarga"
+      },
+      {
+       "plano": "Corte a la taza servida en el local.",
+       "dice": "Y así llega a tu mesa.",
+       "texto_pantalla": "De la finca a tu taza"
+      }
+     ],
+     "llamado": "Pide tu café en grano en la tienda online.",
+     "produccion": "Don Arturo, canasto y una mañana en la finca. Pedir permiso para grabar al equipo de recolección."
+    }
+   },
+   {
+    "titulo": "Qué trae el kit, pieza por pieza",
+    "pilar": "Regalos con historia",
+    "formato": "Carrusel",
+    "copy": "Abrimos el kit de regalo contigo. Desliza y mira qué trae.",
+    "idea_visual": "Una pieza por lámina sobre papel kraft; cierre con el kit completo."
+   },
+   {
+    "titulo": "Buen café sin equipo costoso",
+    "pilar": "Aprende a tomar café",
+    "formato": "Reel",
+    "copy": "Con una olla y un colador de tela también se hace buen café.",
+    "idea_visual": "Cocina de casa, plano cenital, pasos cortos.",
+    "guion": {
+     "duracion_seg": 30,
+     "gancho": "Guarda la tarjeta: con esta olla te alcanza.",
+     "escenas": [
+      {
+       "plano": "Mano aparta una caja de cafetera y pone una olla.",
+       "dice": "Guarda la tarjeta: con esta olla te alcanza.",
+       "texto_pantalla": "Sin cafetera"
+      },
+      {
+       "plano": "Cenital: agua en la olla, justo antes de hervir.",
+       "dice": "Calienta el agua y apaga antes de que hierva.",
+       "texto_pantalla": "Apaga antes de hervir"
+      },
+      {
+       "plano": "Cae el café molido; se revuelve.",
+       "dice": "Pon el café, revuelve y espera cuatro minutos.",
+       "texto_pantalla": "4 minutos"
+      },
+      {
+       "plano": "Se cuela y se sirve; primer sorbo.",
+       "dice": "Cuela, sirve y listo.",
+       "texto_pantalla": "Eso es todo"
+      }
+     ],
+     "llamado": "Escríbenos y te decimos qué molienda pedir.",
+     "produccion": "Olla, colador de tela, café molido y una cocina con luz de día."
+    }
+   },
+   {
+    "titulo": "La mesa de siempre",
+    "pilar": "Comunidad",
+    "formato": "Foto",
+    "copy": "Hay clientes que ya no piden: solo se sientan. ¿Cuál es tu mesa?",
+    "idea_visual": "Retrato de un cliente habitual en su mesa, con autorización de uso de imagen."
+   },
+   {
+    "titulo": "Cómo se empaca un pedido",
+    "pilar": "Regalos con historia",
+    "formato": "Reel",
+    "copy": "Así sale tu pedido del local. La nota la escribimos a mano.",
+    "idea_visual": "Mesa de empaque, sonido real, planos cerrados.",
+    "guion": {
+     "duracion_seg": 25,
+     "gancho": "Este pedido es para alguien que no sabe que le va a llegar.",
+     "escenas": [
+      {
+       "plano": "Caja abierta y vacía en la mesa.",
+       "dice": "Este pedido es para alguien que no sabe que le va a llegar.",
+       "texto_pantalla": "Es una sorpresa"
+      },
+      {
+       "plano": "Manos meten el café y acomodan el papel.",
+       "dice": "Va el café, recién empacado.",
+       "texto_pantalla": ""
+      },
+      {
+       "plano": "Primer plano: se escribe la nota a mano.",
+       "dice": "Y la nota, que la escribes tú y la copiamos a mano.",
+       "texto_pantalla": "Tu mensaje, a mano"
+      },
+      {
+       "plano": "Se cierra la caja y sale del cuadro.",
+       "dice": "",
+       "texto_pantalla": "Listo para regalar"
+      }
+     ],
+     "llamado": "Arma tu kit en la tienda online.",
+     "produccion": "Una persona empacando, un kit completo, papel, bolígrafo y buen sonido ambiente."
+    }
+   },
+   {
+    "titulo": "Tres errores que amargan el café",
+    "pilar": "Aprende a tomar café",
+    "formato": "Carrusel",
+    "copy": "Si tu café queda amargo, casi siempre es por uno de estos tres.",
+    "idea_visual": "Una lámina por error y una de solución."
+   },
+   {
+    "titulo": "Pregúntale al barista",
+    "pilar": "Comunidad",
+    "formato": "Video",
+    "copy": "Nos preguntaron si el café oscuro es más fuerte. Responde el barista.",
+    "idea_visual": "Barista en la barra, cámara a la altura de los ojos.",
+    "guion": {
+     "duracion_seg": 30,
+     "gancho": "«Entre más oscuro, más fuerte.» No.",
+     "escenas": [
+      {
+       "plano": "Barista mira a cámara y niega con la cabeza.",
+       "dice": "«Entre más oscuro, más fuerte.» No.",
+       "texto_pantalla": "¿Más oscuro = más fuerte?"
+      },
+      {
+       "plano": "Dos puñados de grano, claro y oscuro.",
+       "dice": "El oscuro sabe más a tostado. Eso no lo hace más fuerte.",
+       "texto_pantalla": "Sabor no es fuerza"
+      },
+      {
+       "plano": "Sirve dos tazas.",
+       "dice": "La fuerza depende de cuánto café le pones al agua.",
+       "texto_pantalla": "Más café, más fuerza"
+      }
+     ],
+     "llamado": "Deja tu pregunta en los comentarios.",
+     "produccion": "Barista, dos tuestes distintos y dos tazas iguales."
+    }
+   },
+   {
+    "titulo": "Tres personas a las que les regalarías este café",
+    "pilar": "Regalos con historia",
+    "formato": "Carrusel",
+    "copy": "La que madruga, el que no perdona la tarde y quien dice que no toma café.",
+    "idea_visual": "Una persona por lámina, con su taza."
+   }
+  ]
+ }
+}

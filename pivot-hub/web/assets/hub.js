@@ -18,6 +18,7 @@ export const APPS = [
   { id: "auditoria", nombre: "Auditoría", descripcion: "Auditoría de Instagram con datos públicos y propuesta estratégica.", ruta: "auditoria/", estado: "lista", dock: true },
   { id: "cotizador", nombre: "Cotizador", descripcion: "Del brief al precio ideal y a la carta en PDF para WhatsApp.", ruta: "cotizador/", estado: "lista", dock: true },
   { id: "briefs", nombre: "Briefs", descripcion: "Crea el brief de un proyecto a partir de una conversación con el cliente.", ruta: "briefs/", estado: "lista" },
+  { id: "planes", nombre: "Plan 2027", descripcion: "El año completo: estrategia, calendario, parrillas y guiones, paso a paso.", ruta: "planes/", estado: "lista" },
   { id: "moodboards", nombre: "Moodboards", descripcion: "Arma moodboards de referencia visual para cada marca.", ruta: "moodboards/", estado: "lista" },
   { id: "parrillas", nombre: "Parrillas", descripcion: "Escribe la parrilla de contenido del mes, lista para producir.", ruta: "parrillas/", estado: "lista", dock: true },
 ];
