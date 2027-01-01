@@ -10,7 +10,7 @@ Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
 Header set X-Frame-Options "DENY"
 Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://xhvqcqovdgyopahdkwgh.supabase.co wss://xhvqcqovdgyopahdkwgh.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 <FilesMatch "\.(html|js|webmanifest)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
